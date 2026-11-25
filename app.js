@@ -34,6 +34,10 @@
   // tabs (faq sidebar)
   document.querySelectorAll('[data-tab]').forEach(function(a){ a.addEventListener('click', function(){ document.querySelectorAll('[data-tab]').forEach(function(x){x.classList.remove('on')}); a.classList.add('on'); }); });
   document.querySelectorAll(".seg,.pills,.scale").forEach(function(g){ g.addEventListener("click", function(e){ var s=e.target.closest("span"); if(!s||s.parentElement!==g) return; g.querySelectorAll(":scope>span").forEach(function(x){x.classList.remove("on")}); s.classList.add("on"); }); });
+  // mobile menu
+  var bg = document.querySelector('.burger');
+  if (bg) { bg.onclick = function(){ var o = document.documentElement.classList.toggle('nav-open'); bg.setAttribute('aria-expanded', o); };
+    document.querySelectorAll('.menu a').forEach(function(a){ a.addEventListener('click', function(){ document.documentElement.classList.remove('nav-open'); }); }); }
   // forms never leave the page
   document.querySelectorAll('form').forEach(function(f){ f.addEventListener('submit', function(e){ e.preventDefault(); var ok=f.querySelector('.sent'); if(ok){ ok.hidden=false; } }); });
 })();
