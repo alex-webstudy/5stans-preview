@@ -1032,3 +1032,105 @@ textarea.fi{height:84px;padding:10px 12px;resize:vertical;display:block}
 .cks{gap:8px 11px}.ck{font-size:14px;gap:6px}
 @media (min-width:1101px){.dyj2{grid-template-columns:minmax(0,1fr) 420px}}
 @media (max-width:760px){.ta{padding:28px 22px}.ta-act{gap:18px}.ta-act .btn{white-space:normal;height:auto;min-height:50px;padding:12px 22px;text-align:left}}
+
+/* ============ v5 — 7 Dec 2026: client edits round 3 ============ */
+
+/* footer slogan in one line */
+.foot-brand p{max-width:none;white-space:nowrap;font-size:clamp(14px,3.9vw,16px)}
+
+/* round social icons with even gaps + golden hover, like the menu underline */
+.socials-pop{left:50%;right:auto;width:max-content;transform:translateX(-50%);gap:14px}
+.socials-pop a,.socials a{flex:none;width:42px;height:42px;border-radius:50%;position:relative;transition:border-color .25s,color .25s,background .25s}
+.socials-pop a::after,.socials a::after{content:"";position:absolute;left:50%;bottom:-9px;width:22px;height:1.5px;margin-left:-11px;background:linear-gradient(90deg,transparent,var(--gold-l),transparent);transform:scaleX(0);transition:transform .3s}
+.socials-pop a:hover,.socials a:hover{border-color:var(--gold-l);color:var(--gold-l)}
+.socials a:hover{color:var(--gold);border-color:var(--gold)}
+.socials-pop a:hover::after,.socials a:hover::after{transform:scaleX(1)}
+.socials{gap:16px}
+
+/* header colour: stone is lighter and more transparent; olive removed */
+:root{--hdr:rgba(98,90,76,.44)}
+.site-header.fixed{backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+
+/* Info menu adapts to the background: over photos it stays glassy, over light pages it gets solid */
+.site-header.fixed .dd-in,.site-header.solid .dd-in{background:rgba(70,63,52,.95);border-color:rgba(217,185,138,.55);box-shadow:0 18px 40px -16px rgba(30,24,16,.45)}
+html[data-hv="b"] .site-header.fixed .dd-in,html[data-hv="b"] .site-header.solid .dd-in{background:rgba(251,247,241,.98);border-color:rgba(185,138,78,.45)}
+html[data-hv="b"] .site-header.fixed .dropdown a,html[data-hv="b"] .site-header.solid .dropdown a{color:var(--text)}
+html[data-hv="b"] .site-header.fixed .dropdown a:hover,html[data-hv="b"] .site-header.solid .dropdown a:hover{color:var(--brown)}
+/* page dims while the menu is open */
+body::after{content:"";position:fixed;inset:0;z-index:19;background:rgba(24,20,15,.42);opacity:0;pointer-events:none;transition:opacity .3s}
+@media (hover:hover) and (min-width:1101px){
+  body:has(.menu>li:hover>.dropdown)::after,body:has(.menu>li:focus-within>.dropdown)::after{opacity:1}
+}
+
+/* Design Your Journey */
+.flags{display:grid;grid-template-columns:repeat(3,minmax(0,max-content));gap:12px 28px}
+.flag{white-space:nowrap}
+@media (max-width:760px){.flags{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}}
+.fi.sel{position:relative;padding:0}
+.fi.sel select{height:100%;padding:0 38px 0 12px;cursor:pointer}
+.fi.sel svg{position:absolute;right:12px;top:50%;margin-top:-8px;pointer-events:none}
+.rooms{display:grid;gap:10px}
+.room{display:grid;gap:6px}
+.room b{font:600 12px/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--taupe)}
+.room .cks{display:flex;flex-wrap:wrap}
+.room .ck input{border-radius:50%}
+.room .ck input:checked::after{width:6px;height:6px;border:0;border-radius:50%;background:var(--ink);transform:none}
+.fr.top{align-items:start}.fr.top>label{padding-top:4px}
+/* date range calendar */
+.fi.has-cal{position:relative;cursor:pointer}
+.fi.has-cal input{cursor:pointer}
+.cal{position:absolute;z-index:30;top:calc(100% + 8px);left:0;width:300px;max-width:calc(100vw - 48px);background:#FBF7F1;border:1px solid #D9CDB8;border-radius:14px;box-shadow:0 22px 50px -20px rgba(40,30,20,.45);padding:14px;color:var(--text);cursor:default}
+.cal-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;font:500 17px/1 var(--display)}
+.cal-h button{width:32px;height:32px;border:1px solid #D9CDB8;border-radius:50%;background:#fff;cursor:pointer;font-size:16px;color:var(--text)}
+.cal-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.cal-g i{font:600 11px/26px var(--body);font-style:normal;color:var(--taupe)}
+.cal-g button{height:36px;border:0;background:none;border-radius:8px;font:400 14px var(--body);color:var(--text);cursor:pointer}
+.cal-g button:hover{background:var(--felt)}
+.cal-g button:disabled{color:#C9BFAF;cursor:default;background:none}
+.cal-g button.in{background:#F1E4CC;border-radius:0}
+.cal-g button.s,.cal-g button.e{background:var(--brown);color:#fff;border-radius:8px}
+.cal-f{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:13px;color:var(--muted)}
+.cal-f button{border:0;background:none;color:var(--brown);font:600 13px var(--body);cursor:pointer}
+
+/* FAQ: light page, no photo */
+.faq-top{background:var(--cream);padding:150px 0 34px;border-bottom:1px solid var(--line);overflow:hidden}
+.faq-top .wrap{position:relative;display:flex;justify-content:space-between;align-items:flex-end;gap:40px}
+.faq-top .inner{display:grid;gap:12px;max-width:640px}
+.faq-top .eyebrow{color:var(--brown);font:600 12px/1 var(--body);letter-spacing:.18em;text-transform:uppercase}
+.faq-top h1{font-size:clamp(36px,3.6vw,52px);color:var(--text)}
+.faq-top .lead{font-size:18px;color:var(--muted)}
+.faq-mtn{width:min(420px,38vw);color:var(--gold);flex:none;opacity:.8}
+.faq-sec{padding-top:44px}
+@media (max-width:1100px){.faq-top{padding-top:118px}}
+@media (max-width:760px){.faq-mtn{display:none}.faq-top{padding:108px 0 26px}}
+
+/* About: contact block lighter so the details read well */
+.ab-contact{background:rgba(251,247,241,.92);color:var(--text);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.ab-contact h2{color:var(--text)}
+.ab-contact .contact-line{color:var(--text)}
+.ab-contact .contact-line svg{color:var(--brown)}
+.ab-contact small{color:var(--muted)}
+.ab-contact .contact-line{border-image:linear-gradient(180deg,transparent,rgba(122,75,40,.3) 25%,rgba(122,75,40,.3) 75%,transparent) 1}
+
+/* Home: hero fits the screen so the slider dots are always visible; soft edge into the next section */
+.home-hero{height:100vh;height:100svh;min-height:560px;max-height:940px}
+.home-hero::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;z-index:3;pointer-events:none;background:linear-gradient(180deg,rgba(251,247,241,0),rgba(251,247,241,.55) 70%,var(--paper))}
+.dots{bottom:max(46px,5vh);z-index:6}
+.dots button{box-shadow:0 1px 6px rgba(0,0,0,.35)}
+.site-header.fixed{box-shadow:0 10px 30px -18px rgba(20,16,10,.35)}
+@media (max-width:760px){.home-hero{height:100svh;min-height:600px;max-height:none}.dots{bottom:44px}.hero-ctrl .arr{bottom:30px}}
+
+/* Blog: all articles, each with its own picture */
+.blog-light .blog-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.art-body h3{font-size:22px;margin:30px 0 10px}
+.art-body ul,.art-body ol{margin:0 0 18px;padding-left:22px;color:#3B352D}
+.art-body li{margin:6px 0}
+.art-sub{font:italic 400 19px/1.5 var(--display);color:var(--muted);margin:-8px 0 22px}
+.art-more{margin-top:64px}
+.art-more h3{font-size:26px;margin-bottom:18px}
+.art-more .blog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (max-width:760px){.art-more .blog-grid{grid-template-columns:minmax(0,1fr)}}
+.room .cks{display:grid;grid-template-columns:repeat(2,max-content);gap:6px 16px}
+.faq-top{padding-top:64px}@media (max-width:1100px){.faq-top{padding-top:48px}}@media (max-width:760px){.faq-top{padding:36px 0 24px}}
+.flag svg{flex:none}
+.art-sub{margin:10px 0 0}

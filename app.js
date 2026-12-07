@@ -45,11 +45,60 @@
   document.querySelectorAll('[data-more]').forEach(function(b){ b.addEventListener('click', function(){ var set=b.previousElementSibling; if(set){ set.hidden=false; } b.remove(); }); });
   // v4: header colour variants (preview only) — A stone, B sand, C olive
   (function(){
-    var q=(location.search.match(/[?&]hv=([abc])/)||[])[1]; var v=q||localStorage.getItem('hv')||'a';
+    var q=(location.search.match(/[?&]hv=([ab])/)||[])[1]; var v=q||localStorage.getItem('hv')||'a'; if(v==='c') v='a';
     function set(x){ v=x; document.documentElement.setAttribute('data-hv',x); try{localStorage.setItem('hv',x)}catch(e){} [].forEach.call(document.querySelectorAll('.hv-pick button'),function(b){b.classList.toggle('on',b.dataset.v===x)}); }
     var box=document.createElement('div'); box.className='hv-pick';
-    box.innerHTML='<span>Header colour</span><button data-v="a" title="Stone" style="background:#625A4C"></button><button data-v="b" title="Sand" style="background:#F3ECE0;box-shadow:inset 0 0 0 1px #d8ccb7"></button><button data-v="c" title="Olive" style="background:#5E6450"></button>';
+    box.innerHTML='<span>Header colour</span><button data-v="a" title="Stone" style="background:#625A4C"></button><button data-v="b" title="Sand" style="background:#F3ECE0;box-shadow:inset 0 0 0 1px #d8ccb7"></button>';
     box.addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) set(b.dataset.v); });
     document.body.appendChild(box); set(v);
   })();
+})();
+// v5: rooms — number of rooms, then a type for each room
+(function(){
+  var st=document.querySelector('[data-rooms]'), box=document.getElementById('rooms');
+  if(!st||!box) return;
+  var v=st.querySelector('span'), T=['Double','Twin','Single','Triple'];
+  function draw(){
+    var n=Math.min(10,Math.max(1,+v.textContent||1)); v.textContent=n;
+    var keep=[].map.call(box.querySelectorAll('.room'),function(r){var c=r.querySelector('input:checked');return c?c.value:'Double'});
+    var h='';
+    for(var i=0;i<n;i++){ var cur=keep[i]||'Double';
+      h+='<div class="room">'+(n>1?'<b>Room '+(i+1)+'</b>':'')+'<div class="cks">'+T.map(function(t){return '<label class="ck"><input type="radio" name="room'+i+'" value="'+t+'"'+(t===cur?' checked':'')+'>'+t+'</label>'}).join('')+'</div></div>';
+    }
+    box.innerHTML=h;
+  }
+  st.addEventListener('click',function(e){ if(e.target.closest('button')) setTimeout(draw,0); });
+  draw();
+})();
+// v5: date range calendar for "Travel dates"
+(function(){
+  var inp=document.querySelector('[data-cal]'); if(!inp) return;
+  var wrap=inp.closest('.fi'); wrap.classList.add('has-cal');
+  var M=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var today=new Date(); today.setHours(0,0,0,0);
+  var view=new Date(today.getFullYear(),today.getMonth(),1), s=null, e=null, cal=null;
+  function fmt(d){return d.getDate()+' '+M[d.getMonth()].slice(0,3)+' '+d.getFullYear()}
+  function render(){
+    var y=view.getFullYear(), m=view.getMonth(), first=(new Date(y,m,1).getDay()+6)%7, days=new Date(y,m+1,0).getDate();
+    var h='<div class="cal-h"><button type="button" data-n="-1" aria-label="Previous month">‹</button><span>'+M[m]+' '+y+'</span><button type="button" data-n="1" aria-label="Next month">›</button></div><div class="cal-g">';
+    ['Mo','Tu','We','Th','Fr','Sa','Su'].forEach(function(d){h+='<i>'+d+'</i>'});
+    for(var k=0;k<first;k++) h+='<span></span>';
+    for(var d=1;d<=days;d++){ var dt=new Date(y,m,d), c=[];
+      if(s&&+dt===+s)c.push('s'); if(e&&+dt===+e)c.push('e'); if(s&&e&&dt>s&&dt<e)c.push('in');
+      h+='<button type="button" data-d="'+d+'" class="'+c.join(' ')+'"'+(dt<today?' disabled':'')+'>'+d+'</button>'; }
+    h+='</div><div class="cal-f"><span>'+(s&&!e?'Now pick the last day':(s&&e?fmt(s)+' – '+fmt(e):'Pick the first day'))+'</span><button type="button" data-x>Clear</button></div>';
+    cal.innerHTML=h;
+  }
+  function open(){ if(cal) return; cal=document.createElement('div'); cal.className='cal'; wrap.appendChild(cal); render();
+    cal.addEventListener('click',function(ev){ ev.stopPropagation(); var b=ev.target.closest('button'); if(!b) return;
+      if(b.dataset.n){ view=new Date(view.getFullYear(),view.getMonth()+(+b.dataset.n),1); render(); return; }
+      if(b.hasAttribute('data-x')){ s=e=null; inp.value=''; render(); return; }
+      var dt=new Date(view.getFullYear(),view.getMonth(),+b.dataset.d);
+      if(!s||e||dt<s){ s=dt; e=null; render(); }
+      else { e=dt; inp.value=fmt(s)+' – '+fmt(e); render(); setTimeout(close,250); }
+    }); }
+  function close(){ if(cal){ cal.remove(); cal=null; } }
+  wrap.addEventListener('click',function(ev){ ev.stopPropagation(); open(); });
+  document.addEventListener('click',close);
+  document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') close(); });
 })();
