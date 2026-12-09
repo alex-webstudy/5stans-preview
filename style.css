@@ -1134,3 +1134,34 @@ body::after{content:"";position:fixed;inset:0;z-index:19;background:rgba(24,20,1
 .faq-top{padding-top:64px}@media (max-width:1100px){.faq-top{padding-top:48px}}@media (max-width:760px){.faq-top{padding:36px 0 24px}}
 .flag svg{flex:none}
 .art-sub{margin:10px 0 0}
+
+/* ============ v6 — 9 Dec 2026: client edits round 4 ============ */
+
+/* social icons under "Contact Us": fade in again, and stay readable on light pages (solid / scrolled header) */
+.socials-pop a{transition:opacity .3s,transform .3s,border-color .25s,color .25s,background .25s}
+.socials-pop a:nth-child(2){transition-delay:.05s}.socials-pop a:nth-child(3){transition-delay:.1s}
+.site-header.fixed .socials-pop a,.site-header.solid .socials-pop a{background:rgb(98,90,76);border-color:rgba(244,237,226,.55);color:var(--on-dark);box-shadow:0 8px 20px -10px rgba(30,24,16,.5)}
+.site-header.fixed .socials-pop a:hover,.site-header.solid .socials-pop a:hover{border-color:var(--gold-l);color:var(--gold-l)}
+
+/* rooms: one counter per room type */
+.rtypes{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;width:100%}
+.rt{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-left:12px;border:1px solid #D9CDB8;border-radius:9px;background:rgba(255,255,255,.72);height:42px}
+.rt>span{font:400 15px var(--body);color:var(--text)}
+.dyj-form .rt .stepper{height:40px;border:0;background:none}
+.dyj-form .rt .stepper button{width:34px}
+.dyj-form .rt .stepper span{min-width:22px}
+
+/* phone with country code */
+.fi2.contact{grid-template-columns:minmax(0,1fr)}
+.fi.tel{gap:0;padding:0 12px 0 0}
+.cc{position:relative;flex:none;display:flex;align-items:center;gap:6px;height:100%;padding:0 10px 0 12px;margin-right:10px;border-right:1px solid #D9CDB8;font:500 15px var(--body);color:var(--text);cursor:pointer}
+.cc.empty b{color:var(--muted);font-weight:400}
+.cc svg{width:14px;height:14px;color:var(--muted)}
+.cc select{position:absolute;inset:0;width:100%;opacity:0;cursor:pointer;font-size:16px}
+.fi.tel input{flex:1;min-width:0}
+.fi.bad{border-color:#B5523B;box-shadow:0 0 0 3px rgba(181,82,59,.15)}
+.form-note{margin:0;font-size:13px;color:#B5523B}
+
+/* home: no fade between the hero and the next block */
+.home-hero::after{display:none}
+.home-hero{touch-action:pan-y}

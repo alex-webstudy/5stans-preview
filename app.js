@@ -102,3 +102,29 @@
   document.addEventListener('click',close);
   document.addEventListener('keydown',function(ev){ if(ev.key==='Escape') close(); });
 })();
+// v6: swipe between tours on the home hero (touch)
+(function(){
+  var h=document.querySelector('[data-slider]'); if(!h) return;
+  var x0=null,y0=0;
+  h.addEventListener('touchstart',function(e){ if(e.touches.length!==1) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY; },{passive:true});
+  h.addEventListener('touchend',function(e){ if(x0===null) return; var t=e.changedTouches[0], dx=t.clientX-x0, dy=t.clientY-y0; x0=null;
+    if(Math.abs(dx)>45 && Math.abs(dx)>Math.abs(dy)*1.3){ var b=h.querySelector(dx<0?'.next':'.prev'); if(b) b.click(); } },{passive:true});
+})();
+// v6: phone with a required country code
+(function(){
+  var cc=document.querySelector('.cc'); if(!cc) return;
+  var C=[['Argentina',54],['Armenia',374],['Australia',61],['Austria',43],['Azerbaijan',994],['Bahrain',973],['Belarus',375],['Belgium',32],['Brazil',55],['Bulgaria',359],['Canada',1],['Chile',56],['China',86],['Colombia',57],['Croatia',385],['Cyprus',357],['Czech Republic',420],['Denmark',45],['Egypt',20],['Estonia',372],['Finland',358],['France',33],['Georgia',995],['Germany',49],['Greece',30],['Hong Kong',852],['Hungary',36],['Iceland',354],['India',91],['Indonesia',62],['Iran',98],['Ireland',353],['Israel',972],['Italy',39],['Japan',81],['Kazakhstan',7],['Kuwait',965],['Kyrgyzstan',996],['Latvia',371],['Lithuania',370],['Luxembourg',352],['Malaysia',60],['Malta',356],['Mexico',52],['Mongolia',976],['Netherlands',31],['New Zealand',64],['Norway',47],['Oman',968],['Pakistan',92],['Peru',51],['Philippines',63],['Poland',48],['Portugal',351],['Qatar',974],['Romania',40],['Russia',7],['Saudi Arabia',966],['Singapore',65],['Slovakia',421],['Slovenia',386],['South Africa',27],['South Korea',82],['Spain',34],['Sweden',46],['Switzerland',41],['Taiwan',886],['Tajikistan',992],['Thailand',66],['Turkey',90],['Turkmenistan',993],['Ukraine',380],['United Arab Emirates',971],['United Kingdom',44],['United States',1],['Uzbekistan',998],['Vietnam',84]];
+  var sel=cc.querySelector('select'), lab=cc.querySelector('b'), inp=document.getElementById('d-phone');
+  sel.innerHTML='<option value="" selected disabled>Country code</option>'+C.map(function(c){return '<option value="+'+c[1]+'">'+c[0]+' (+'+c[1]+')</option>'}).join('')+'<option value="other">Other — type the code in the number</option>';
+  function upd(){ var v=sel.value; cc.classList.toggle('empty',!v); lab.textContent=!v?'Code':(v==='other'?'+':v); inp.placeholder=v==='other'?'+ country code and number':'Phone number'; if(v) inp.closest('.fi').classList.remove('bad'); }
+  sel.addEventListener('change',upd); upd();
+  inp.addEventListener('input',function(){ var v=inp.value; if(/^\+/.test(v)&&sel.value!=='other'){ sel.value='other'; upd(); } inp.value=v.replace(/[^\d+\s()-]/g,''); });
+  var btn=document.querySelector('.btn-send'), note;
+  if(btn) btn.addEventListener('click',function(e){
+    var ph=inp.value.replace(/\D/g,''), ok=!ph||(sel.value&&sel.value!=='other'?ph.length>=6:/^\+\d{7,}/.test(inp.value.replace(/[\s()-]/g,'')));
+    var f=inp.closest('.fi'); f.classList.toggle('bad',!ok);
+    if(!note){ note=document.createElement('p'); note.className='form-note'; f.closest('.fi2').appendChild(note); }
+    note.textContent=ok?'':'Please choose your country code so we can call or message you back.';
+    if(!ok){ e.preventDefault(); sel.focus(); }
+  });
+})();
