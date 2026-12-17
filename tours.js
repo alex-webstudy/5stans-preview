@@ -1,0 +1,123 @@
+// 5-Stans — tours menu (Exclusive · Multi-Country · Kazakhstan), catalogue filters, itinerary rail, quote prefill. 17.12.2026
+(function(){
+  var T = window.TOURS || {}; if (!T['1']) return;
+  var RU = document.documentElement.lang === 'ru';
+  var A = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  var CH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  function e(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;'); }
+  function days(n){ return n + (n === 1 ? ' day' : ' days'); }
+  function route(t){ return t.a === t.b ? t.a + ' round trip' : t.a + ' → ' + t.b; }
+  // cover tile: photo + title + duration
+  function cover(id, sub){ var t = T[id]; return '<a class="mm-cover" href="'+t.u+'"><span class="ph" style="background-image:url('+t.i+')"></span><b>'+e(t.t)+'</b><small>'+e(sub || days(t.d)+' · '+route(t))+'</small></a>'; }
+  // compact row: duration · start → finish
+  function row(id, label){ var t = T[id]; return '<a class="mm-row" href="'+t.u+'"><span><b>'+e(label || t.t)+'</b><small>'+days(t.d)+' · '+e(route(t))+'</small></span>'+A+'</a>'; }
+  function region(title, img, sub, rows){ return '<div class="mm-region"><span class="ph" style="background-image:url('+img+')"></span><div><h5>'+e(title)+'</h5><p>'+e(sub)+'</p>'+rows+'</div></div>'; }
+  function vrow(id){ var t = T[id]; return '<a class="mm-row" href="'+t.u+'"><span><b>'+days(t.d)+'</b><small>'+e(route(t))+'</small></span>'+A+'</a>'; }
+
+  var five = T['17'];
+  var EXCL = '<div class="mm-grid4">'
+    + '<div class="mm-cover five"><span class="ph" style="background-image:url('+five.i+')"></span><b>The Five Stans</b><small>Kyrgyzstan · Kazakhstan · Tajikistan · Uzbekistan · Turkmenistan</small>'
+    + '<span class="mm-two"><a href="'+T['17'].u+'">Express · 19 days</a><a href="'+T['20'].u+'">Grand Tour · 32 days</a></span></div>'
+    + cover('22') + cover('34') + cover('37') + '</div>';
+
+  var MC = {
+    '2': '<div class="mm-regions">'
+       + region('Northern Tian Shan', T['26'].i, 'Kazakhstan & Kyrgyzstan · round trips end in Almaty, open routes in Bishkek', vrow('24')+vrow('27')+vrow('25')+vrow('26')+vrow('30'))
+       + region('Pamir Highway', T['22'].i, 'Tajikistan & Kyrgyzstan · check the start, finish and direction', vrow('22')+vrow('28')+vrow('23'))
+       + '</div>',
+    '3': '<div class="mm-regions three">'
+       + region('Silk Road Cities & Tian Shan', T['35'].i, 'Uzbekistan · Kazakhstan · Kyrgyzstan', vrow('35')+vrow('33')+vrow('36'))
+       + region('Tien Shan to the Fann Mountains', T['31'].i, 'Kazakhstan · Kyrgyzstan · Tajikistan', row('32','Express · 9 days')+row('31','Full route · 17 days'))
+       + region('Full Pamir & Tian Shan Express', T['29'].i, 'Tajikistan · Kyrgyzstan · Kazakhstan', vrow('29'))
+       + '</div>',
+    '45': '<div class="mm-grid3">' + cover('16') + cover('17') + cover('20') + '</div>'
+  };
+  var KZ = {
+    'day': '<div class="mm-sub"><div class="mm-chips"><button type="button" class="on" data-city="alm">From Almaty</button><button type="button" data-city="ast">From Astana</button></div>'
+         + '<div class="mm-city on" data-city="alm"><div class="mm-grid3">'+cover('8')+cover('1')+cover('5')+'</div><a class="mm-all" href="tours.html#kazakhstan">View all day trips from Almaty '+A+'</a></div>'
+         + '<div class="mm-city" data-city="ast"><div class="mm-grid3">'+cover('7')+'</div></div></div>',
+    '24': '<div class="mm-list">'+row('11')+row('12')+row('13')+row('14')+row('15')+'</div>',
+    '510': '<div class="mm-list">'+row('18')+row('19')+row('21')+row('10')+row('9')+'</div>'
+  };
+  function sidePanel(tabs, panes){
+    var s = '<div class="mm-side" role="tablist">', p = '<div class="mm-panes">';
+    tabs.forEach(function(x, i){ s += '<button type="button" role="tab" class="'+(i?'':'on')+'" data-p="'+x[0]+'"><b>'+x[1]+'</b><small>'+x[2]+'</small></button>'; p += '<div class="mm-pane'+(i?'':' on')+'" data-p="'+x[0]+'">'+panes[x[0]]+'</div>'; });
+    return '<div class="mm-split">' + s + '</div>' + p + '</div></div>';
+  }
+  var L = RU ? {ex:'Exclusive', mc:'Multi-Country', kz:'Kazakhstan', all:'Все туры'} : {ex:'Exclusive', mc:'Multi-Country', kz:'Kazakhstan', all:'All journeys'};
+  var PANELS = [
+    ['ex', L.ex, '<div class="mm-head"><h4>Exclusive</h4><p>Our flagship journeys</p></div>' + EXCL],
+    ['mc', L.mc, sidePanel([['2','2 countries','8 journeys'],['3','3 countries','6 journeys'],['45','4–5 countries','3 journeys']], MC)],
+    ['kz', L.kz, sidePanel([['day','Day trips','From Almaty or Astana'],['24','2–4 days','5 journeys'],['510','5–10 days','5 journeys']], KZ)]
+  ];
+
+  document.querySelectorAll('.site-header .menu').forEach(function(menu){
+    if (menu.querySelector('.tm')) return;
+    var first = menu.firstElementChild, frag = '';
+    PANELS.forEach(function(p){
+      frag += '<li class="tm" data-tm="'+p[0]+'"><a href="tours.html#'+({ex:'exclusive',mc:'multi-country',kz:'kazakhstan'})[p[0]]+'" aria-haspopup="true" aria-expanded="false">'+p[1]+CH+'</a>'
+            + '<div class="mega"><div class="mega-in">'+p[2]+'<a class="mm-foot" href="tours.html">'+L.all+' · 38 '+A+'</a></div></div></li>';
+    });
+    first.insertAdjacentHTML('beforebegin', frag);
+  });
+
+  var mobile = function(){ return matchMedia('(max-width:1100px)').matches; };
+  var closeT;
+  function closeAll(except){ document.querySelectorAll('.tm.open').forEach(function(li){ if(li!==except){ li.classList.remove('open'); li.firstElementChild.setAttribute('aria-expanded','false'); } }); }
+  document.querySelectorAll('.tm').forEach(function(li){
+    var a = li.firstElementChild;
+    li.addEventListener('mouseenter', function(){ if(mobile()) return; clearTimeout(closeT); closeAll(li); li.classList.add('open'); a.setAttribute('aria-expanded','true'); });
+    li.addEventListener('mouseleave', function(){ if(mobile()) return; closeT = setTimeout(function(){ li.classList.remove('open'); a.setAttribute('aria-expanded','false'); }, 220); });
+    a.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopImmediatePropagation(); var o = !li.classList.contains('open'); closeAll(); li.classList.toggle('open', o); a.setAttribute('aria-expanded', String(o)); });
+    a.addEventListener('keydown', function(ev){ if(ev.key==='Escape'){ li.classList.remove('open'); a.focus(); } });
+    li.addEventListener('keydown', function(ev){ if(ev.key==='Escape'){ li.classList.remove('open'); a.setAttribute('aria-expanded','false'); a.focus(); } });
+    // side tabs: hover on desktop, tap on touch
+    li.querySelectorAll('.mm-side button').forEach(function(b){
+      function act(){ var box = b.closest('.mm-split'); box.querySelectorAll('.mm-side button').forEach(function(x){ x.classList.toggle('on', x===b); });
+        box.querySelectorAll('.mm-pane').forEach(function(p){ p.classList.toggle('on', p.dataset.p===b.dataset.p); }); }
+      b.addEventListener('click', act); b.addEventListener('mouseenter', function(){ if(!mobile()) act(); });
+    });
+    li.querySelectorAll('.mm-chips button').forEach(function(b){
+      function act(){ var box = b.closest('.mm-sub'); box.querySelectorAll('.mm-chips button').forEach(function(x){ x.classList.toggle('on', x===b); });
+        box.querySelectorAll('.mm-city').forEach(function(p){ p.classList.toggle('on', p.dataset.city===b.dataset.city); }); }
+      b.addEventListener('click', act); b.addEventListener('mouseenter', function(){ if(!mobile()) act(); });
+    });
+  });
+  document.addEventListener('click', function(ev){ if(!ev.target.closest('.tm')) closeAll(); });
+
+  // catalogue filters (tours.html)
+  var cat = document.querySelector('.tours-cat');
+  if (cat) {
+    var f = {country:'', dur:''};
+    cat.querySelectorAll('.flt').forEach(function(g){ g.addEventListener('click', function(ev){ var s = ev.target.closest('span'); if(!s) return;
+      g.querySelectorAll('span').forEach(function(x){ x.classList.toggle('on', x===s); }); f[g.dataset.k] = s.dataset.v; apply(); }); });
+    function apply(){ var any = 0;
+      cat.querySelectorAll('.cat-sec').forEach(function(sec){ var n = 0;
+        sec.querySelectorAll('.ticket').forEach(function(t){ var ok = (!f.country || t.dataset.c.split('|').indexOf(f.country) > -1) && (!f.dur || t.dataset.d === f.dur); t.hidden = !ok; if(ok) n++; });
+        sec.hidden = !n; any += n; var c = sec.querySelector('.cat-n'); if (c) c.textContent = n + (n===1?' journey':' journeys'); });
+      cat.querySelector('.cat-empty').hidden = !!any; }
+  }
+
+  // sticky bars sit under the fixed header
+  var hdr = document.querySelector('.site-header');
+  function hh(){ var f = hdr && getComputedStyle(hdr).position === 'fixed' || (hdr && getComputedStyle(hdr).position === 'sticky');
+    document.documentElement.style.setProperty('--hh', (f ? hdr.offsetHeight : 0) + 'px'); }
+  if (hdr) { addEventListener('scroll', hh, {passive:true}); addEventListener('resize', hh); hh(); }
+
+  // itinerary rail (tour pages)
+  var rail = document.querySelector('.rail .stops');
+  if (rail) {
+    var links = [].slice.call(rail.querySelectorAll('.stop')), secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }),
+        counter = document.querySelector('.rail .counter'), total = links.length, base = counter.textContent, pend = false;
+    function upd(){ pend = false; var line = document.querySelector('.rail').offsetHeight + Math.min(innerHeight*.34, 260), idx = -1;
+      secs.forEach(function(s, i){ if (s && s.getBoundingClientRect().top <= line) idx = i; });
+      links.forEach(function(a, i){ a.setAttribute('aria-current', String(i===idx)); if(i<=idx) a.classList.add('seen'); });
+      counter.textContent = idx >= 0 ? 'Day ' + (idx+1) + ' of ' + total : base;
+      if (idx >= 0) { var a = links[idx], r = rail.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.left < r.left || ar.right > r.right) rail.scrollLeft += ar.left - r.left - r.width/2 + ar.width/2; } }
+    addEventListener('scroll', function(){ if(!pend){ pend = true; requestAnimationFrame(upd); } }, {passive:true}); upd();
+  }
+
+  // quote prefill: design-your-journey.html?tour=...
+  var q = new URLSearchParams(location.search).get('tour'), req = document.getElementById('d-req');
+  if (q && req && !req.value) { req.value = (RU ? 'Интересует маршрут: ' : 'I am interested in: ') + q + '\n'; }
+})();
