@@ -1165,3 +1165,10 @@ body::after{content:"";position:fixed;inset:0;z-index:19;background:rgba(24,20,1
 /* home: no fade between the hero and the next block */
 .home-hero::after{display:none}
 .home-hero{touch-action:pan-y}
+
+/* ============ v7 — 17 Dec 2026: FAQ sections grid on phones (Daniil, 11.12) ============ */
+@media (max-width:1100px){
+  .faq-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:8px}
+  .faq-nav a{min-width:0;gap:9px;padding:11px 10px;font-size:14.5px;line-height:1.35}
+}
+@media (max-width:400px){.faq-nav a{padding:10px 10px;font-size:14px}.faq-nav a svg{display:none}}
