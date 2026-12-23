@@ -103,7 +103,9 @@
   function hh(){ var ps = hdr && getComputedStyle(hdr).position, f = ps === 'fixed' || ps === 'sticky';
     root.setProperty('--hh', (f ? hdr.offsetHeight : 0) + 'px');
     if (railBox) root.setProperty('--railh', railBox.offsetHeight + 'px'); }
-  if (hdr) { addEventListener('scroll', hh, {passive:true}); addEventListener('resize', hh); hh(); }
+  if (hdr) { addEventListener('scroll', hh, {passive:true}); addEventListener('resize', hh); hh();
+    if (window.MutationObserver) new MutationObserver(hh).observe(hdr, {attributes:true, attributeFilter:['class']});
+    if (window.ResizeObserver) new ResizeObserver(hh).observe(hdr, {box:'border-box'}); }
 
   // itinerary rail (tour pages): a tap brings exactly that day under the bar and marks it
   var rail = document.querySelector('.rail .stops');

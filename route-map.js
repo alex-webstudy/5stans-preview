@@ -48,6 +48,11 @@
     d.g.forEach(function(s){ if (left <= 0) return; var p = s[1], l = 0; cx.beginPath(); cx.moveTo(sx(p[0],v), sy(p[1],v));
       for (var i = 2; i < p.length; i += 2) { var q = Math.hypot(p[i]-p[i-2], p[i+1]-p[i-1]); if (l + q > left) { var k = (left-l)/q; cx.lineTo(sx(p[i-2]+(p[i]-p[i-2])*k,v), sy(p[i-1]+(p[i+1]-p[i-1])*k,v)); l = left; break; } l += q; cx.lineTo(sx(p[i],v), sy(p[i+1],v)); }
       cx.setLineDash(s[0] ? [2, 8] : []); cx.stroke(); left -= s.l; }); cx.setLineDash([]); }
+  // where the relief picture ends inside the stage, it melts into the paper instead of a hard edge
+  function melt(){ var F = Math.min(200, W*.16), b = M.base, P = '246,240,228';
+    [[sx(b[0],view),1,0,W],[sx(b[2],view),-1,0,W],[sy(b[1],view),1,1,H],[sy(b[3],view),-1,1,H]].forEach(function(q){ var a = q[0], d = q[1]; if (d > 0 ? a <= 0 : a >= q[3]) return;
+      var g = q[2] ? cx.createLinearGradient(0,a,0,a+d*F) : cx.createLinearGradient(a,0,a+d*F,0); g.addColorStop(0,'rgba('+P+',1)'); g.addColorStop(1,'rgba('+P+',0)'); cx.fillStyle = g;
+      var u = d > 0 ? 0 : a-F, w = d > 0 ? a+F : q[3]-u; if (q[2]) cx.fillRect(0,u,W,w); else cx.fillRect(u,0,w,H); }); }
   function put(i, r, a){ if (!i || !i.ok || a <= 0) return; cx.globalAlpha = a; cx.drawImage(i, sx(r[0],view), sy(r[1],view), (r[2]-r[0])*view.s, (r[3]-r[1])*view.s); cx.globalAlpha = 1; }
   function word(s, x, y, sp, a, f){ cx.globalAlpha = a; cx.font = f; if ('letterSpacing' in cx) cx.letterSpacing = sp; cx.fillText(s, sx(x,view), sy(y,view)); cx.globalAlpha = 1; if ('letterSpacing' in cx) cx.letterSpacing = '0px'; }
   function frame(now){ raf = 0; var more = false;
@@ -59,6 +64,7 @@
     if (day >= 0) { var d = im('d'+(day+1)); if (d.ok) { var a = Math.min(1,(now-d.ok)/500); if (a < 1) more = true; put(d, M.days[day].r, a*focus); } }
     cx.lineJoin = cx.lineCap = 'round'; cx.strokeStyle = 'rgba(122,75,40,.55)'; cx.lineWidth = 1.1; cx.setLineDash([]);
     M.B.forEach(function(b){ cx.beginPath(); for (var i=0;i<b.length;i+=2) cx[i?'lineTo':'moveTo'](sx(b[i],view), sy(b[i+1],view)); cx.stroke(); });
+    melt();
     var ff = getComputedStyle(document.body).fontFamily, z = phone ? .72 : 1; cx.textAlign = 'center'; cx.fillStyle = '#7A4B28';
     word('KAZAKHSTAN', 1500, 760, 7*z+'px', .5, '600 '+15*z+'px '+ff); word('KYRGYZSTAN', 3080, 3150, 7*z+'px', .5*(1-focus), '600 '+15*z+'px '+ff);
     cx.fillStyle = '#EAF3F2'; word('Issyk-Kul', 2660, 2325, '1px', .95, 'italic '+17*z+'px '+ff);
