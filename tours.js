@@ -107,7 +107,7 @@
 
   // itinerary rail (tour pages): a tap brings exactly that day under the bar and marks it
   var rail = document.querySelector('.rail .stops');
-  if (rail && rail.querySelector('.stop')) {
+  if (rail && rail.querySelector('.stop') && !document.querySelector('.rmap')) {
     var links = [].slice.call(rail.querySelectorAll('.stop')), secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }),
         counter = document.querySelector('.rail .counter'), total = links.length, base = counter.textContent, pend = false, lock = -1, lockT, cur = -2, GAP = 12;
     var bar = function(){ return hdr.offsetHeight + railBox.offsetHeight; };           // header is always fixed by the time we get there
