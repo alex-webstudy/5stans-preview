@@ -36,7 +36,7 @@
     'day': '<div class="mm-sub"><div class="mm-chips"><button type="button" class="on" data-city="alm">From Almaty</button><button type="button" data-city="ast">From Astana</button></div>'
          + '<div class="mm-city on" data-city="alm"><div class="mm-grid3">'+cover('8')+cover('1')+cover('5')+'</div><a class="mm-all" href="tours.html#kazakhstan">View all day trips from Almaty '+A+'</a></div>'
          + '<div class="mm-city" data-city="ast"><div class="mm-grid3">'+cover('7')+'</div></div></div>',
-    '24': '<div class="mm-list">'+row('11')+row('12')+row('13')+row('14')+row('15')+'</div>',
+    '24': '<div class="mm-list">'+row('11')+row('12')+row('13')+row('14')+row('39')+row('15')+row('40')+'</div>',
     '510': '<div class="mm-list">'+row('18')+row('19')+row('21')+row('10')+row('9')+'</div>'
   };
   function sidePanel(tabs, panes){
@@ -48,7 +48,7 @@
   var PANELS = [
     ['ex', L.ex, '<div class="mm-head"><h4>Exclusive</h4><p>Our flagship journeys</p></div>' + EXCL],
     ['mc', L.mc, sidePanel([['2','2 countries','8 journeys'],['3','3 countries','6 journeys'],['45','4–5 countries','3 journeys']], MC)],
-    ['kz', L.kz, sidePanel([['day','Day trips','From Almaty or Astana'],['24','2–4 days','5 journeys'],['510','5–10 days','5 journeys']], KZ)]
+    ['kz', L.kz, sidePanel([['day','Day trips','From Almaty or Astana'],['24','2–4 days','7 journeys'],['510','5–10 days','5 journeys']], KZ)]
   ];
 
   document.querySelectorAll('.site-header .menu').forEach(function(menu){
@@ -56,7 +56,7 @@
     var first = menu.firstElementChild, frag = '';
     PANELS.forEach(function(p){
       frag += '<li class="tm" data-tm="'+p[0]+'"><a href="tours.html#'+({ex:'exclusive',mc:'multi-country',kz:'kazakhstan'})[p[0]]+'" aria-haspopup="true" aria-expanded="false">'+p[1]+CH+'</a>'
-            + '<div class="mega"><div class="mega-in">'+p[2]+'<a class="mm-foot" href="tours.html">'+L.all+' · 38 '+A+'</a></div></div></li>';
+            + '<div class="mega"><div class="mega-in">'+p[2]+'<a class="mm-foot" href="tours.html">'+L.all+' · '+Object.keys(T).length+' '+A+'</a></div></div></li>';
     });
     first.insertAdjacentHTML('beforebegin', frag);
   });
@@ -99,22 +99,34 @@
   }
 
   // sticky bars sit under the fixed header
-  var hdr = document.querySelector('.site-header');
-  function hh(){ var f = hdr && getComputedStyle(hdr).position === 'fixed' || (hdr && getComputedStyle(hdr).position === 'sticky');
-    document.documentElement.style.setProperty('--hh', (f ? hdr.offsetHeight : 0) + 'px'); }
+  var hdr = document.querySelector('.site-header'), railBox = document.querySelector('.rail'), root = document.documentElement.style;
+  function hh(){ var ps = hdr && getComputedStyle(hdr).position, f = ps === 'fixed' || ps === 'sticky';
+    root.setProperty('--hh', (f ? hdr.offsetHeight : 0) + 'px');
+    if (railBox) root.setProperty('--railh', railBox.offsetHeight + 'px'); }
   if (hdr) { addEventListener('scroll', hh, {passive:true}); addEventListener('resize', hh); hh(); }
 
-  // itinerary rail (tour pages)
+  // itinerary rail (tour pages): a tap brings exactly that day under the bar and marks it
   var rail = document.querySelector('.rail .stops');
-  if (rail) {
+  if (rail && rail.querySelector('.stop')) {
     var links = [].slice.call(rail.querySelectorAll('.stop')), secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }),
-        counter = document.querySelector('.rail .counter'), total = links.length, base = counter.textContent, pend = false;
-    function upd(){ pend = false; var line = document.querySelector('.rail').offsetHeight + Math.min(innerHeight*.34, 260), idx = -1;
-      secs.forEach(function(s, i){ if (s && s.getBoundingClientRect().top <= line) idx = i; });
-      links.forEach(function(a, i){ a.setAttribute('aria-current', String(i===idx)); if(i<=idx) a.classList.add('seen'); });
+        counter = document.querySelector('.rail .counter'), total = links.length, base = counter.textContent, pend = false, lock = -1, lockT, cur = -2, GAP = 12;
+    var bar = function(){ return hdr.offsetHeight + railBox.offsetHeight; };           // header is always fixed by the time we get there
+    var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function mark(idx){ if (idx === cur) return; cur = idx;
+      links.forEach(function(a, i){ a.setAttribute('aria-current', String(i===idx)); a.classList.toggle('seen', i<=idx); });
       counter.textContent = idx >= 0 ? 'Day ' + (idx+1) + ' of ' + total : base;
-      if (idx >= 0) { var a = links[idx], r = rail.getBoundingClientRect(), ar = a.getBoundingClientRect(); if (ar.left < r.left || ar.right > r.right) rail.scrollLeft += ar.left - r.left - r.width/2 + ar.width/2; } }
-    addEventListener('scroll', function(){ if(!pend){ pend = true; requestAnimationFrame(upd); } }, {passive:true}); upd();
+      if (idx >= 0) { var a = links[idx]; rail.scrollTo({left: a.offsetLeft - rail.clientWidth/2 + a.offsetWidth/2, behavior: still ? 'auto' : 'smooth'}); } }
+    function upd(){ pend = false; if (lock >= 0) return; var line = bar() + GAP + 40, idx = -1;
+      secs.forEach(function(s, i){ if (s && s.getBoundingClientRect().top <= line) idx = i; }); mark(idx); }
+    function topOf(i){ return Math.round(secs[i].getBoundingClientRect().top + scrollY - bar() - GAP); }
+    function release(){ clearTimeout(lockT); if (lock < 0) return; var y = topOf(lock);
+      if (Math.abs(y - scrollY) > 3 && y < document.documentElement.scrollHeight - innerHeight) scrollTo({top: y, behavior: 'instant'});
+      lockT = setTimeout(function(){ lock = -1; }, 120); }
+    function settle(){ clearTimeout(lockT); lockT = setTimeout(release, 160); }          // the page stopped moving
+    links.forEach(function(a, i){ a.addEventListener('click', function(ev){ if (!secs[i]) return; ev.preventDefault(); lock = i; mark(i);
+      scrollTo({top: topOf(i), behavior: still ? 'instant' : 'smooth'}); settle(); history.replaceState(null, '', a.getAttribute('href')); }); });
+    ['wheel','touchstart'].forEach(function(n){ addEventListener(n, function(ev){ if (lock >= 0 && !ev.target.closest('.stops')) { clearTimeout(lockT); lock = -1; } }, {passive:true}); });
+    addEventListener('scroll', function(){ if (lock >= 0) settle(); if(!pend){ pend = true; requestAnimationFrame(upd); } }, {passive:true}); upd();
   }
 
   // quote prefill: design-your-journey.html?tour=...
