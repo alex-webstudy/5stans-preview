@@ -1,7 +1,7 @@
 // 5-Stans mockup interactions: sticky header, scroll reveals, parallax, hero slider, small form toys.
 (function(){
   var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  document.documentElement.classList.add('js');
+  document.documentElement.classList.add('js'); var root0 = document.documentElement;
   // reveal: elements already on screen show at once, the rest animate as they arrive
   var els = [].slice.call(document.querySelectorAll('.reveal,.stagger'));
   function show(el){ el.classList.add('in'); }
@@ -38,19 +38,42 @@
   var bg = document.querySelector('.burger');
   if (bg) { bg.onclick = function(){ var o = document.documentElement.classList.toggle('nav-open'); bg.setAttribute('aria-expanded', o); };
     document.querySelectorAll('.menu a').forEach(function(a){ a.addEventListener('click', function(){ document.documentElement.classList.remove('nav-open'); }); }); }
-  // forms never leave the page
-  document.querySelectorAll('form').forEach(function(f){ f.addEventListener('submit', function(e){ e.preventDefault(); var ok=f.querySelector('.sent'); if(ok){ ok.hidden=false; } }); });
+  // forms: the site has no server yet, so a request opens WhatsApp with everything filled in; the same text is ready for email
+  document.querySelectorAll('form').forEach(function(f){ f.addEventListener('submit', function(e){ e.preventDefault();
+    var RU=root0.lang==='ru', L=[], T=function(el){return el?el.textContent.replace(/\s+/g,' ').trim():''}, add=function(k,v){ if(v) L.push(k?k+': '+v:v); }, rv=f.id==='review-form';
+    add('', rv ? (RU?'Отзыв с сайта 5-Stans':'Review from the 5-Stans website') : (RU?'Заявка с сайта 5-Stans':'Request from the 5-Stans website'));
+    if(!rv) document.querySelectorAll('.dy-row').forEach(function(r){ add(T(r.querySelector('.dy-h b')), [].map.call(r.querySelectorAll('input:checked'),function(i){return T(i.parentElement)}).join(', ')); });
+    if(!rv && !document.querySelector('.dy-row')) add('Интересы', [].map.call(document.querySelectorAll('.picked'),T).join(', '));
+    f.querySelectorAll('.fr,.field,.rv-row2 input,.rv-row3 input,.rrow,.rv-overall').forEach(function(r){
+      if(r.tagName==='INPUT'){ add(r.placeholder.replace(' *',''), r.value.trim()); return; }
+      if(r.classList.contains('rrow')){ var c=r.querySelector('.cm input'); add(T(r.querySelector('.lab b')), T(r.querySelector('.scale .on'))+(c&&c.value.trim()?' — '+c.value.trim():'')); return; }
+      if(r.classList.contains('rv-overall')){ add(T(r.querySelector('h3')), r.querySelector('textarea').value.trim()); return; }
+      var k=T(r.querySelector('label')).replace(' *',''), v=[];
+      if(r.querySelector('.rt')) r.querySelectorAll('.rt').forEach(function(t){ var n=T(t.querySelector('.stepper span')); if(+n) v.push(T(t.firstElementChild)+' × '+n); });
+      else { r.querySelectorAll('.stepper>span').forEach(function(n){ v.push(T(n)); }); r.querySelectorAll('.cks input:checked').forEach(function(i){ v.push(T(i.parentElement)); }); r.querySelectorAll('.seg .on').forEach(function(n){ v.push(T(n)); });
+        r.querySelectorAll('select,textarea,input:not([type=checkbox]):not([type=radio])').forEach(function(i){ if(i.tagName==='SELECT' && !i.selectedIndex) return; if(i.value.trim() && i.value!=='other') v.push(i.value.trim()); }); }
+      add(k, v.join(', ')); });
+    var txt=L.join('\n'), ok=f.querySelector('.sent'), m=f.querySelector('[data-mail]');
+    if(m) m.href='mailto:5.stans.pro@gmail.com?subject='+encodeURIComponent(L[0])+'&body='+encodeURIComponent(txt.replace(/\n/g,'\r\n'));
+    window.open('https://wa.me/77471110727?text='+encodeURIComponent(txt),'_blank','noopener');
+    if(ok) ok.hidden=false; }); });
 
   // v4: "More" reveals the rest of the icons in a row
   document.querySelectorAll('[data-more]').forEach(function(b){ b.addEventListener('click', function(){ var set=b.previousElementSibling; if(set){ set.hidden=false; } b.remove(); }); });
-  // v4: header colour variants (preview only) — A stone, B sand, C olive
+  // v4: header colour variants (preview only) — Daniil's list of 25.12; "b" = navy text on a light bar, "a" = cream text on a dark one
   (function(){
-    var q=(location.search.match(/[?&]hv=([ab])/)||[])[1]; var v=q||localStorage.getItem('hv')||'a'; if(v==='c') v='a';
-    function set(x){ v=x; document.documentElement.setAttribute('data-hv',x); try{localStorage.setItem('hv',x)}catch(e){} [].forEach.call(document.querySelectorAll('.hv-pick button'),function(b){b.classList.toggle('on',b.dataset.v===x)}); }
-    var box=document.createElement('div'); box.className='hv-pick';
-    box.innerHTML='<span>Header colour</span><button data-v="a" title="Stone" style="background:#625A4C"></button><button data-v="b" title="Sand" style="background:#F3ECE0;box-shadow:inset 0 0 0 1px #d8ccb7"></button>';
-    box.addEventListener('click',function(e){ var b=e.target.closest('button'); if(b) set(b.dataset.v); });
-    document.body.appendChild(box); set(v);
+    var C=[['sand','Sand','#F3ECE0','b'],['ivory','Ivory','#FAF8F3','b'],['champagne','Champagne','#F3EBDD','b'],['alabaster','Alabaster','#F5F4EF','b'],['cashmere','Cashmere','#E8DFD2','b'],['midnight','Midnight Blue','#192F43','a'],['petroleum','Deep Petroleum','#183B3E','a']];
+    var root=document.documentElement, q=(location.search.match(/[?&]hc=(\w+)/)||[])[1], v; try{ v=localStorage.getItem('hc') }catch(e){}
+    function pick(k){ return C.filter(function(c){return c[0]===k})[0]; }
+    var box=document.createElement('div'); box.className='hv-pick'; box.setAttribute('role','group'); box.setAttribute('aria-label','Header colour');
+    box.innerHTML='<span></span>'+C.map(function(c){return '<button type="button" data-v="'+c[0]+'" title="'+c[1]+'" aria-label="'+c[1]+'" style="background:'+c[2]+'"></button>'}).join('');
+    function set(k){ var c=pick(k)||C[0]; root.setAttribute('data-hc',c[0]); root.setAttribute('data-hv',c[3]); root.style.setProperty('--hb',c[2]); try{localStorage.setItem('hc',c[0])}catch(e){}
+      box.firstChild.textContent=c[1]; [].forEach.call(box.querySelectorAll('button'),function(b){ b.classList.toggle('on',b.dataset.v===c[0]); b.setAttribute('aria-pressed',b.dataset.v===c[0]); }); }
+    box.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return;
+      if(matchMedia('(max-width:760px)').matches && !box.classList.contains('open')){ box.classList.add('open'); return; }
+      set(b.dataset.v); var h=document.querySelector('.site-header:not(.solid)'); if(h) h.classList.add('fixed'); });   // over a photo the bar is clear, so show the colour at once
+    document.addEventListener('click',function(e){ if(!box.contains(e.target)) box.classList.remove('open'); });
+    document.body.appendChild(box); set(pick(q)?q:v);
   })();
 })();
 // v5: rooms — number of rooms, then a type for each room

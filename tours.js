@@ -22,7 +22,7 @@
 
   var MC = {
     '2': '<div class="mm-regions">'
-       + region('Northern Tian Shan', T['26'].i, 'Kazakhstan & Kyrgyzstan · round trips end in Almaty, open routes in Bishkek', vrow('24')+vrow('27')+vrow('25')+vrow('26')+vrow('30'))
+       + region('Tian Shan Mountains', T['26'].i, 'Kazakhstan & Kyrgyzstan · round trips end in Almaty, open routes in Bishkek', vrow('24')+vrow('27')+vrow('25')+vrow('26')+vrow('30'))
        + region('Pamir Highway', T['22'].i, 'Tajikistan & Kyrgyzstan · check the start, finish and direction', vrow('22')+vrow('28')+vrow('23'))
        + '</div>',
     '3': '<div class="mm-regions three">'
@@ -62,12 +62,14 @@
   });
 
   var mobile = function(){ return matchMedia('(max-width:1100px)').matches; };
-  var closeT;
+  var closeT, openT;
   function closeAll(except){ document.querySelectorAll('.tm.open').forEach(function(li){ if(li!==except){ li.classList.remove('open'); li.firstElementChild.setAttribute('aria-expanded','false'); } }); }
   document.querySelectorAll('.tm').forEach(function(li){
     var a = li.firstElementChild;
-    li.addEventListener('mouseenter', function(){ if(mobile()) return; clearTimeout(closeT); closeAll(li); li.classList.add('open'); a.setAttribute('aria-expanded','true'); });
-    li.addEventListener('mouseleave', function(){ if(mobile()) return; closeT = setTimeout(function(){ li.classList.remove('open'); a.setAttribute('aria-expanded','false'); }, 140); });
+    // opens only when the pointer rests on the tab, closes at once when it leaves (Коррекции №7)
+    li.addEventListener('mouseenter', function(){ if(mobile()) return; clearTimeout(closeT); clearTimeout(openT); if(li.classList.contains('open')) return;
+      openT = setTimeout(function(){ closeAll(li); li.classList.add('open'); a.setAttribute('aria-expanded','true'); }, document.querySelector('.tm.open') ? 60 : 170); });
+    li.addEventListener('mouseleave', function(){ if(mobile()) return; clearTimeout(openT); closeT = setTimeout(function(){ li.classList.remove('open'); a.setAttribute('aria-expanded','false'); }, 40); });
     a.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopImmediatePropagation(); var o = !li.classList.contains('open'); closeAll(); li.classList.toggle('open', o); a.setAttribute('aria-expanded', String(o)); });
     a.addEventListener('keydown', function(ev){ if(ev.key==='Escape'){ li.classList.remove('open'); a.focus(); } });
     li.addEventListener('keydown', function(ev){ if(ev.key==='Escape'){ li.classList.remove('open'); a.setAttribute('aria-expanded','false'); a.focus(); } });
@@ -85,7 +87,7 @@
   });
   document.addEventListener('click', function(ev){ if(!ev.target.closest('.tm')) closeAll(); });
   // safety net: whatever opened a panel, it closes as soon as the pointer is elsewhere or leaves the window
-  document.addEventListener('mousemove', function(ev){ if (mobile() || !document.querySelector('.tm.open') || ev.target.closest('.tm')) return; clearTimeout(closeT); closeT = setTimeout(closeAll, 140); });
+  document.addEventListener('mousemove', function(ev){ if (mobile() || !document.querySelector('.tm.open') || ev.target.closest('.tm')) return; clearTimeout(closeT); closeT = setTimeout(closeAll, 40); });
   document.documentElement.addEventListener('mouseleave', function(){ if (!mobile()) closeAll(); });
   // phone: Info folds and unfolds like the tour tabs
   document.querySelectorAll('.site-header .menu>li>.dropdown').forEach(function(d){ var li = d.parentElement, a = li.firstElementChild; li.classList.add('has-dd'); a.setAttribute('aria-expanded', 'false');
@@ -137,15 +139,15 @@
     addEventListener('scroll', function(){ if (lock >= 0) settle(); if(!pend){ pend = true; requestAnimationFrame(upd); } }, {passive:true}); upd();
   }
 
-  // one-day programme: the photo changes with the step that is being read
-  document.querySelectorAll('.wk').forEach(function(w){
-    var st = [].slice.call(w.querySelectorAll('.wk-step')), fg = [].slice.call(w.querySelectorAll('.wk-stage figure')), box = w.querySelector('.wk-stage'), cur = 0, wait = false;
-    function upd(){ wait = false; if (!box.offsetHeight) return; var r = box.getBoundingClientRect(), a = w.getBoundingClientRect(), path = a.height - r.height;
-      var line = path > 0 ? r.top + r.height * Math.min(1, Math.max(0, (r.top - a.top) / path)) : r.top, n = 0;   // the reading line slides from the top of the photo to its bottom
-      st.forEach(function(s, i){ if (s.getBoundingClientRect().top <= line + 1) n = i; });
-      if (n === cur) return; cur = n;
-      fg.forEach(function(f, i){ f.classList.toggle('on', i === n); f.classList.toggle('past', i < n); st[i].classList.toggle('on', i === n); }); }
-    addEventListener('scroll', function(){ if (!wait) { wait = true; requestAnimationFrame(upd); } }, {passive:true}); addEventListener('resize', upd); upd();
+  // one-day programme: the track draws itself down the page, every stop brings its photo (Коррекции №7)
+  document.querySelectorAll('.trk').forEach(function(w){
+    var line = w.querySelector('.trk-line b'), st = [].slice.call(w.querySelectorAll('.trk-step')), wait = false;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { line.style.transform = 'none'; st.forEach(function(s){ s.classList.add('in'); }); return; }
+    w.classList.add('live');
+    function upd(){ wait = false; var a = w.getBoundingClientRect(), y = innerHeight * .72 - a.top, end = innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+      line.style.transform = 'scaleY(' + (end ? 1 : Math.min(1, Math.max(0, y / a.height))) + ')';
+      st.forEach(function(s){ var d = s.querySelector('.trk-dot').getBoundingClientRect(); s.classList.toggle('in', end || d.top - a.top <= y); }); }
+    addEventListener('scroll', function(){ if (!wait) { wait = true; requestAnimationFrame(upd); } }, {passive:true}); addEventListener('resize', upd); addEventListener('load', upd); upd();
   });
 
   // quote prefill: design-your-journey.html?tour=...
