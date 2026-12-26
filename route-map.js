@@ -95,7 +95,7 @@
     links.forEach(function(a, j){ a.setAttribute('aria-current', String(j===i)); a.classList.toggle('seen', j<=i); }); counter.textContent = i < 0 ? base : 'Day ' + (i+1) + ' of 12';
     { var st = rail.querySelector('.stops'), a = links[Math.max(i,0)]; st.scrollTo({left:a.offsetLeft - st.clientWidth/2 + a.offsetWidth/2, behavior: still ? 'auto' : 'smooth'}); } kick(); }
   function size(){ var w = stage.clientWidth, h = stage.clientHeight; if (w === W && h === H) return; W = w; H = h; phone = matchMedia('(max-width:808px)').matches; dpr = Math.min(2, devicePixelRatio || 1); cv.width = W*dpr; cv.height = H*dpr; view = null; var a = act; go(day, true); if (day >= 0) show(a); }
-  function bring(){ var h = document.querySelector('.site-header').offsetHeight + rail.offsetHeight, r = box.getBoundingClientRect(); if (r.top < h - 4 || r.top > h + 90) scrollTo({top: r.top + scrollY - h - (phone ? 0 : 14), behavior: still ? 'auto' : 'smooth'}); }
+  function bring(){ var h = document.querySelector('.site-header').getBoundingClientRect().height + rail.getBoundingClientRect().height, r = box.getBoundingClientRect(); if (r.top < h - 4 || r.top > h + 90) scrollTo({top: r.top + scrollY - h - (phone ? 0 : 14), behavior: still ? 'auto' : 'smooth'}); }
   links.forEach(function(a, i){ a.addEventListener('click', function(ev){ ev.preventDefault(); touched = true; go(i); bring(); }); });
   addEventListener('resize', size); size();
   // first look: the whole route, then the camera goes down to day 1

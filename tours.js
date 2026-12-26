@@ -37,7 +37,7 @@
          + '<div class="mm-city on" data-city="alm"><div class="mm-grid3">'+cover('8')+cover('1')+cover('5')+'</div><a class="mm-all" href="tours.html#kazakhstan">View all day trips from Almaty '+A+'</a></div>'
          + '<div class="mm-city" data-city="ast"><div class="mm-grid3">'+cover('7')+'</div></div></div>',
     '24': '<div class="mm-list">'+row('11')+row('12')+row('13')+row('14')+row('39')+row('15')+row('40')+'</div>',
-    '510': '<div class="mm-list">'+row('18')+row('19')+row('21')+row('10')+row('9')+'</div>'
+    '510': '<div class="mm-list">'+row('18')+row('19')+row('21')+row('42')+row('9')+row('10')+'</div>'
   };
   function sidePanel(tabs, panes){
     var s = '<div class="mm-side" role="tablist">', p = '<div class="mm-panes">';
@@ -48,7 +48,7 @@
   var PANELS = [
     ['ex', L.ex, '<div class="mm-head"><h4>Exclusive</h4><p>Our flagship journeys</p></div>' + EXCL],
     ['mc', L.mc, sidePanel([['2','2 countries','8 journeys'],['3','3 countries','6 journeys'],['45','4–5 countries','3 journeys']], MC)],
-    ['kz', L.kz, sidePanel([['day','Day trips','From Almaty or Astana'],['24','2–4 days','7 journeys'],['510','5–10 days','5 journeys']], KZ)]
+    ['kz', L.kz, sidePanel([['day','Day trips','From Almaty or Astana'],['24','2–4 days','7 journeys'],['510','5–10 days','6 journeys']], KZ)]
   ];
 
   document.querySelectorAll('.site-header .menu').forEach(function(menu){
@@ -120,7 +120,7 @@
   if (rail && rail.querySelector('.stop') && !document.querySelector('.rmap')) {
     var links = [].slice.call(rail.querySelectorAll('.stop')), secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }),
         counter = document.querySelector('.rail .counter'), total = links.length, base = counter.textContent, pend = false, lock = -1, lockT, cur = -2, GAP = 12;
-    var bar = function(){ return hdr.offsetHeight + railBox.offsetHeight; };           // header is always fixed by the time we get there
+    var bar = function(){ return Math.round(hdr.getBoundingClientRect().height + railBox.getBoundingClientRect().height); };           // header is always fixed by the time we get there
     var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     function mark(idx){ if (idx === cur) return; cur = idx;
       links.forEach(function(a, i){ a.setAttribute('aria-current', String(i===idx)); a.classList.toggle('seen', i<=idx); });
@@ -149,6 +149,30 @@
       st.forEach(function(s){ var d = s.querySelector('.trk-dot').getBoundingClientRect(); s.classList.toggle('in', end || d.top - a.top <= y); }); }
     addEventListener('scroll', function(){ if (!wait) { wait = true; requestAnimationFrame(upd); } }, {passive:true}); addEventListener('resize', upd); addEventListener('load', upd); upd();
   });
+
+  // Book Now: an order form over the page, five fields (Коррекции №8). Without scripts the button still opens the request page.
+  var ORD = RU ? {h:'Заказать тур', n:'Ваше имя', c:'WhatsApp, телефон или почта', cp:'+7… или name@mail.com', p:'Путешественники', d:'Дата начала', f:'Даты гибкие', w:'Пожелания', wp:'Отели, темп, что хочется увидеть', o:'необязательно', b:'Отправить заявку', hint:'Без оплаты сейчас. Ответим в течение 24 часов.', dl:['Длительность','Маршрут','Цена'], x:'Закрыть', less:'Меньше', more:'Больше', dn:'Заявка открылась в WhatsApp', dt:'Нажмите там «Отправить» — и мы ответим в течение 24 часов.', dm:'Нет WhatsApp?', dl2:'Отправьте по почте', t:'Заявка на тур с сайта 5-Stans', when:{'Best time':'Лучшее время','Season':'Сезон','Available':'Доступен'}}
+    : {h:'Book this journey', n:'Your name', c:'WhatsApp, phone or email', cp:'+44… or name@mail.com', p:'Travellers', d:'Start date', f:'My dates are flexible', w:'Wishes', wp:'Hotels, pace, places you want to see', o:'optional', b:'Send request', hint:'No payment now. We reply within 24 hours.', dl:['Duration','Route','Price'], x:'Close', less:'Fewer', more:'More', dn:'Your request has opened in WhatsApp', dt:'Press Send there and we will reply within 24 hours.', dm:'No WhatsApp?', dl2:'Send it by email', t:'Tour request from the 5-Stans website', when:{}};
+  var dlg;
+  function order(id){ var t = T[id], O = ORD; if (dlg) dlg.remove(); dlg = document.createElement('dialog'); dlg.className = 'ord'; dlg.setAttribute('aria-labelledby', 'ord-t');
+    dlg.innerHTML = '<button type="button" class="ord-x" aria-label="'+O.x+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button>'
+      + '<div class="ord-l" style="background-image:url('+t.i.replace('-s.jpg','-c.jpg')+')"><h2 id="ord-t">'+e(t.t)+'</h2><dl><dt>'+O.dl[0]+'</dt><dd>'+e(t.n)+'</dd><dt>'+O.dl[1]+'</dt><dd>'+e(route(t))+'</dd><dt>'+(O.when[t.sl]||t.sl)+'</dt><dd>'+e(t.s)+'</dd></dl><span class="pr">'+e(t.p)+'</span></div>'
+      + '<form class="ord-r"><h3>'+O.h+'</h3><label>'+O.n+'<input type="text" name="n" required autocomplete="name"></label><label>'+O.c+'<input type="text" name="c" required minlength="5" placeholder="'+O.cp+'"></label>'
+      + '<div class="of2"><label>'+O.p+'<span class="pax"><button type="button" data-s="-1" aria-label="'+O.less+'">−</button><output>2</output><button type="button" data-s="1" aria-label="'+O.more+'">+</button></span></label><label>'+O.d+'<input type="date" name="d"></label></div>'
+      + '<label class="flex"><input type="checkbox" name="f">'+O.f+'</label><label>'+O.w+' <textarea name="w" placeholder="'+O.wp+'"></textarea></label><button class="btn btn-book">'+O.b+'</button><p class="hint">'+O.hint+'</p></form>'
+      + '<div class="ord-r done" hidden><h3>'+O.dn+'</h3><p>'+O.dt+'</p><p>'+O.dm+' <a data-mail href="#">'+O.dl2+'</a>.</p></div>';
+    document.body.appendChild(dlg);
+    var f = dlg.querySelector('form'), out = dlg.querySelector('output'), d = new Date(); d.setDate(d.getDate() + 1); f.d.min = d.toISOString().slice(0,10);
+    dlg.addEventListener('click', function(ev){ if (ev.target === dlg || ev.target.closest('.ord-x')) { dlg.close(); return; } var b = ev.target.closest('[data-s]'); if (b) { ev.preventDefault(); out.textContent = Math.min(20, Math.max(1, +out.textContent + +b.dataset.s)); } });
+    dlg.addEventListener('close', function(){ document.documentElement.style.overflow = ''; });
+    f.addEventListener('submit', function(ev){ ev.preventDefault(); var L = [O.t, t.t + ' (' + t.n + ')', O.n + ': ' + f.n.value.trim(), O.c + ': ' + f.c.value.trim(), O.p + ': ' + out.textContent];
+      if (f.d.value || f.f.checked) L.push(O.d + ': ' + [f.d.value.split('-').reverse().join('.'), f.f.checked ? O.f.toLowerCase() : ''].filter(Boolean).join(', '));
+      if (f.w.value.trim()) L.push(O.w + ': ' + f.w.value.trim());
+      dlg.querySelector('[data-mail]').href = 'mailto:5.stans.pro@gmail.com?subject=' + encodeURIComponent(L[0] + ' — ' + t.t) + '&body=' + encodeURIComponent(L.join('\r\n'));
+      window.open('https://wa.me/77471110727?text=' + encodeURIComponent(L.join('\n')), '_blank', 'noopener');
+      f.hidden = true; dlg.querySelector('.done').hidden = false; });
+    document.documentElement.style.overflow = 'hidden'; dlg.showModal(); if (mobile()) dlg.querySelector('.ord-x').focus(); else f.n.focus(); }
+  document.addEventListener('click', function(ev){ var a = ev.target.closest('a[data-book],a[data-book-url]'), id = a && (a.dataset.book || Object.keys(T).filter(function(k){ return T[k].u === a.dataset.bookUrl; })[0]); if (!a || !T[id] || !window.HTMLDialogElement || ev.metaKey || ev.ctrlKey) return; ev.preventDefault(); order(id); });
 
   // quote prefill: design-your-journey.html?tour=...
   var q = new URLSearchParams(location.search).get('tour'), req = document.getElementById('d-req');
