@@ -8,47 +8,44 @@
   function days(n){ return n + (n === 1 ? ' day' : ' days'); }
   function route(t){ return t.a === t.b ? t.a + ' round trip' : t.a + ' → ' + t.b; }
   // cover tile: photo + title + duration
-  function cover(id, sub){ var t = T[id]; return '<a class="mm-cover" href="'+t.u+'"><span class="ph" style="background-image:url('+t.i+')"></span><b>'+e(t.t)+'</b><small>'+e(sub || days(t.d)+' · '+route(t))+'</small></a>'; }
+  function cover(id, sub, ct){ var t = T[id]; return '<a class="mm-cover" href="'+t.u+'"><span class="ph" style="background-image:url('+t.i+')"></span><b>'+e(t.t)+'</b>'+(ct ? '<strong>'+e(t.c)+'</strong>' : '')+'<small>'+e(sub || days(t.d)+' · '+route(t))+'</small></a>'; }
   // compact row: duration · start → finish
   function row(id, label){ var t = T[id]; return '<a class="mm-row" href="'+t.u+'"><span><b>'+e(label || t.t)+'</b><small>'+days(t.d)+' · '+e(route(t))+'</small></span>'+A+'</a>'; }
-  function region(title, img, sub, rows){ return '<div class="mm-region"><span class="ph" style="background-image:url('+img+')"></span><div><h5>'+e(title)+'</h5><p>'+e(sub)+'</p>'+rows+'</div></div>'; }
+  function region(title, img, sub, rows){ return '<div class="mm-region"><span class="ph" style="background-image:url('+img+')"></span><div><h5>'+e(title)+'</h5><p>'+sub+'</p>'+rows+'</div></div>'; }
   function vrow(id){ var t = T[id]; return '<a class="mm-row" href="'+t.u+'"><span><b>'+days(t.d)+'</b><small>'+e(route(t))+'</small></span>'+A+'</a>'; }
 
-  var five = T['17'];
-  var EXCL = '<div class="mm-grid4">'
-    + '<div class="mm-cover five"><span class="ph" style="background-image:url('+five.i+')"></span><b>The Five Stans</b><small>Kyrgyzstan · Kazakhstan · Tajikistan · Uzbekistan · Turkmenistan</small>'
-    + '<span class="mm-two"><a href="'+T['17'].u+'">Express · 19 days</a><a href="'+T['20'].u+'">Grand Tour · 32 days</a></span></div>'
-    + cover('22') + cover('34') + cover('37') + '</div>';
-
+  function count(p){ return Object.keys(T).filter(function(k){ return T[k].g.indexOf(p) === 0; }).length; }
+  function trio(ids, hash, label){ return '<div class="mm-grid3">'+ids.map(function(i){ return cover(i); }).join('')+'</div><a class="mm-all" href="tours.html#'+hash+'">'+label+' '+A+'</a>'; }
+  function ctr(id){ return '<strong>'+e(T[id].c)+'</strong>'; }
+  var EXCL = '<div class="mm-grid4">' + cover('20') + cover('22') + cover('34') + cover('37') + '</div>';
   var MC = {
     '2': '<div class="mm-regions">'
-       + region('Tian Shan Mountains', T['26'].i, 'Kazakhstan & Kyrgyzstan · round trips end in Almaty, open routes in Bishkek', vrow('24')+vrow('27')+vrow('25')+vrow('26')+vrow('30'))
-       + region('Pamir Highway', T['22'].i, 'Tajikistan & Kyrgyzstan · check the start, finish and direction', vrow('22')+vrow('28')+vrow('23'))
+       + region('Tian Shan Mountains', T['26'].i, ctr('24'), vrow('24')+vrow('27')+vrow('25')+vrow('26')+vrow('30'))
+       + region('Pamir Highway', T['22'].i, ctr('22'), vrow('22')+vrow('28')+vrow('23'))
        + '</div>',
     '3': '<div class="mm-regions three">'
-       + region('Silk Road Cities & Tian Shan', T['35'].i, 'Uzbekistan · Kazakhstan · Kyrgyzstan', vrow('35')+vrow('33')+vrow('36'))
-       + region('Tien Shan to the Fann Mountains', T['31'].i, 'Kazakhstan · Kyrgyzstan · Tajikistan', row('32','Express · 9 days')+row('31','Full route · 17 days'))
-       + region('Full Pamir & Tian Shan Express', T['29'].i, 'Tajikistan · Kyrgyzstan · Kazakhstan', vrow('29'))
+       + region('Silk Road Cities & Tian Shan', T['35'].i, ctr('35'), vrow('35')+vrow('33')+vrow('36'))
+       + region('Tien Shan to the Fann Mountains', T['31'].i, ctr('31'), row('32','Express · 9 days')+row('31','Full route · 17 days'))
+       + region('Full Pamir & Tian Shan Express', T['29'].i, ctr('29'), vrow('29'))
        + '</div>',
-    '45': '<div class="mm-grid3">' + cover('16') + cover('17') + cover('20') + '</div>'
+    '45': '<div class="mm-grid3">' + cover('16', 0, 1) + cover('17', 0, 1) + cover('20', 0, 1) + '</div>'
   };
+  // three best sellers in every group; the full list is one click away
   var KZ = {
-    'day': '<div class="mm-sub"><div class="mm-chips"><button type="button" class="on" data-city="alm">From Almaty</button><button type="button" data-city="ast">From Astana</button></div>'
-         + '<div class="mm-city on" data-city="alm"><div class="mm-grid3">'+cover('8')+cover('1')+cover('5')+'</div><a class="mm-all" href="tours.html#kazakhstan">View all day trips from Almaty '+A+'</a></div>'
-         + '<div class="mm-city" data-city="ast"><div class="mm-grid3">'+cover('7')+'</div></div></div>',
-    '24': '<div class="mm-list">'+row('11')+row('12')+row('13')+row('14')+row('39')+row('15')+row('40')+'</div>',
-    '510': '<div class="mm-list">'+row('18')+row('19')+row('21')+row('42')+row('9')+row('10')+'</div>'
+    'day': trio(['1','5','8'], 'kazakhstan-1', 'View all day trips'),
+    '24': trio(['13','14','15'], 'kazakhstan-2-4', 'View all 2–4 day journeys'),
+    '510': trio(['18','21','9'], 'kazakhstan-5-10', 'View all 5–10 day journeys')
   };
-  function sidePanel(tabs, panes){
-    var s = '<div class="mm-side" role="tablist">', p = '<div class="mm-panes">';
-    tabs.forEach(function(x, i){ s += '<button type="button" role="tab" class="'+(i?'':'on')+'" data-p="'+x[0]+'"><b>'+x[1]+'</b><small>'+x[2]+'</small></button>'; p += '<div class="mm-pane'+(i?'':' on')+'" data-p="'+x[0]+'">'+panes[x[0]]+'</div>'; });
+  function sidePanel(tabs, panes, all){
+    var s = '<div class="mm-side"><a class="mm-allk" href="'+all[0]+'"><b>'+all[1]+'</b><small>'+all[2]+' journeys</small></a>', p = '<div class="mm-panes">';
+    tabs.forEach(function(x, i){ s += '<button type="button" class="'+(i?'':'on')+'" data-p="'+x[0]+'"><b>'+x[1]+'</b><small>'+x[2]+'</small></button>'; p += '<div class="mm-pane'+(i?'':' on')+'" data-p="'+x[0]+'">'+panes[x[0]]+'</div>'; });
     return '<div class="mm-split">' + s + '</div>' + p + '</div></div>';
   }
   var L = RU ? {ex:'Exclusive', mc:'Multi-Country', kz:'Kazakhstan', all:'Все туры'} : {ex:'Exclusive', mc:'Multi-Country', kz:'Kazakhstan', all:'All journeys'};
   var PANELS = [
     ['ex', L.ex, '<div class="mm-head"><h4>Exclusive</h4><p>Our flagship journeys</p></div>' + EXCL],
-    ['mc', L.mc, sidePanel([['2','2 countries','8 journeys'],['3','3 countries','6 journeys'],['45','4–5 countries','3 journeys']], MC)],
-    ['kz', L.kz, sidePanel([['day','Day trips','From Almaty or Astana'],['24','2–4 days','7 journeys'],['510','5–10 days','6 journeys']], KZ)]
+    ['mc', L.mc, sidePanel([['2','2 countries','8 journeys'],['3','3 countries','6 journeys'],['45','4–5 countries','3 journeys']], MC, ['tours.html#multi-country','All Multi-Country tours',count('mc')])],
+    ['kz', L.kz, sidePanel([['day','Day trips',count('kz-day')+' journeys'],['24','2–4 days',count('kz-2-4')+' journeys'],['510','5–10 days',count('kz-5-10')+' journeys']], KZ, ['tours.html#kazakhstan','All Kazakhstan tours',count('kz')])]
   ];
 
   document.querySelectorAll('.site-header .menu').forEach(function(menu){
@@ -56,7 +53,7 @@
     var first = menu.firstElementChild, frag = '';
     PANELS.forEach(function(p){
       frag += '<li class="tm" data-tm="'+p[0]+'"><a href="tours.html#'+({ex:'exclusive',mc:'multi-country',kz:'kazakhstan'})[p[0]]+'" aria-haspopup="true" aria-expanded="false">'+p[1]+CH+'</a>'
-            + '<div class="mega"><div class="mega-in">'+p[2]+'<a class="mm-foot" href="tours.html">'+L.all+' · '+Object.keys(T).length+' '+A+'</a></div></div></li>';
+            + '<div class="mega"><div class="mega-in">'+p[2]+(p[0] === 'ex' ? '<a class="mm-foot" href="tours.html">'+L.all+' · '+Object.keys(T).length+' '+A+'</a>' : '')+'</div></div></li>';
     });
     first.insertAdjacentHTML('beforebegin', frag);
   });
@@ -70,18 +67,14 @@
     li.addEventListener('mouseenter', function(){ if(mobile()) return; clearTimeout(closeT); clearTimeout(openT); if(li.classList.contains('open')) return;
       openT = setTimeout(function(){ closeAll(li); li.classList.add('open'); a.setAttribute('aria-expanded','true'); }, document.querySelector('.tm.open') ? 60 : 170); });
     li.addEventListener('mouseleave', function(){ if(mobile()) return; clearTimeout(openT); closeT = setTimeout(function(){ li.classList.remove('open'); a.setAttribute('aria-expanded','false'); }, 40); });
-    a.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopImmediatePropagation(); var o = !li.classList.contains('open'); closeAll(); li.classList.toggle('open', o); a.setAttribute('aria-expanded', String(o)); });
+    // mouse: a click opens the page with the cards; finger: the first tap opens the list (Коррекции №9)
+    a.addEventListener('click', function(ev){ if (!mobile() && matchMedia('(hover:hover)').matches) { clearTimeout(openT); setTimeout(closeAll, 60); return; } ev.preventDefault(); ev.stopImmediatePropagation(); var o = !li.classList.contains('open'); closeAll(); li.classList.toggle('open', o); a.setAttribute('aria-expanded', String(o)); });
     a.addEventListener('keydown', function(ev){ if(ev.key==='Escape'){ li.classList.remove('open'); a.focus(); } });
     li.addEventListener('keydown', function(ev){ if(ev.key==='Escape'){ li.classList.remove('open'); a.setAttribute('aria-expanded','false'); a.focus(); } });
     // side tabs: hover on desktop, tap on touch
     li.querySelectorAll('.mm-side button').forEach(function(b){
       function act(){ var box = b.closest('.mm-split'); box.querySelectorAll('.mm-side button').forEach(function(x){ x.classList.toggle('on', x===b); });
         box.querySelectorAll('.mm-pane').forEach(function(p){ p.classList.toggle('on', p.dataset.p===b.dataset.p); }); }
-      b.addEventListener('click', act); b.addEventListener('mouseenter', function(){ if(!mobile()) act(); });
-    });
-    li.querySelectorAll('.mm-chips button').forEach(function(b){
-      function act(){ var box = b.closest('.mm-sub'); box.querySelectorAll('.mm-chips button').forEach(function(x){ x.classList.toggle('on', x===b); });
-        box.querySelectorAll('.mm-city').forEach(function(p){ p.classList.toggle('on', p.dataset.city===b.dataset.city); }); }
       b.addEventListener('click', act); b.addEventListener('mouseenter', function(){ if(!mobile()) act(); });
     });
   });
@@ -96,14 +89,25 @@
   // catalogue filters (tours.html)
   var cat = document.querySelector('.tours-cat');
   if (cat) {
-    var f = {country:'', dur:''};
-    cat.querySelectorAll('.flt').forEach(function(g){ g.addEventListener('click', function(ev){ var s = ev.target.closest('span'); if(!s) return;
-      g.querySelectorAll('span').forEach(function(x){ x.classList.toggle('on', x===s); }); f[g.dataset.k] = s.dataset.v; apply(); }); });
-    function apply(){ var any = 0;
-      cat.querySelectorAll('.cat-sec').forEach(function(sec){ var n = 0;
-        sec.querySelectorAll('.ticket').forEach(function(t){ var ok = (!f.country || t.dataset.c.split('|').indexOf(f.country) > -1) && (!f.dur || t.dataset.d === f.dur); t.hidden = !ok; if(ok) n++; });
-        sec.hidden = !n; any += n; var c = sec.querySelector('.cat-n'); if (c) c.textContent = n + (n===1?' journey':' journeys'); });
+    var f = {country:'', dur:''}, more = false, box = cat.querySelector('.cat-more'), all = [].slice.call(cat.querySelectorAll('.ticket'));
+    function pick(k, v){ var g = cat.querySelector('.flt[data-k="'+k+'"]'); g.querySelectorAll('span').forEach(function(x){ x.classList.toggle('on', x.dataset.v === v); }); f[k] = v; var on = g.querySelector('.on'); if (on && g.scrollWidth > g.clientWidth) g.scrollLeft = on.offsetLeft - g.offsetLeft - 20; }
+    cat.querySelectorAll('.flt').forEach(function(g){ g.addEventListener('click', function(ev){ var s = ev.target.closest('span'); if(!s) return; more = false; pick(g.dataset.k, s.dataset.v); apply(); }); });
+    box.firstElementChild.addEventListener('click', function(){ more = true; apply(); });
+    // a country shows its own journeys; routes that also cross other countries open with one more click (Коррекции №9)
+    function apply(){ var c = f.country, one = c && c !== 'multi', any = 0;
+      function D(t){ return !f.dur || t.dataset.d === f.dur; }
+      function uniq(q){ var h = {}; return all.filter(q).filter(function(t){ var u = t.getAttribute('href'); return h[u] ? false : (h[u] = true); }).length; }
+      var own = one ? uniq(function(t){ return D(t) && t.dataset.c === c; }) : 0, oth = one ? uniq(function(t){ return D(t) && t.dataset.c !== c && t.dataset.c.split('|').indexOf(c) > -1; }) : 0;
+      cat.querySelectorAll('.cat-sec').forEach(function(sec){ var n = 0, ex = sec.id === 'exclusive';
+        sec.querySelectorAll('.cat-sub').forEach(function(sub){ var m = 0;
+          sub.querySelectorAll('.ticket').forEach(function(t){ var cs = t.dataset.c.split('|'), ok = D(t) && (!c || !ex && (one ? t.dataset.c === c || (more || !own) && cs.indexOf(c) > -1 : cs.length > 1)); t.hidden = !ok; if (ok) m++; });
+          sub.hidden = !m; n += m; });
+        sec.hidden = !n; any += n; sec.style.order = one && sec.dataset.s === 'multi-country' ? 3 : ''; sec.querySelector('.cat-n').textContent = n + (n===1?' journey':' journeys'); });
+      box.hidden = !(own && oth && !more); if (!box.hidden) box.firstElementChild.innerHTML = (oth === 1 ? '1 multi-country journey also visits ' : oth + ' multi-country journeys also visit ') + c + ' ' + A;
       cat.querySelector('.cat-empty').hidden = !!any; }
+    function fromHash(){ var m = location.hash.match(/^#(kazakhstan|multi-country)(?:-(1|2-4|5-10))?$/); if (!m) return; more = false; pick('country', m[1] === 'kazakhstan' ? 'Kazakhstan' : 'multi'); pick('dur', m[2] || ''); apply();
+      requestAnimationFrame(function(){ var h = document.querySelector('.site-header'); scrollTo({top: cat.getBoundingClientRect().top + scrollY - h.getBoundingClientRect().height + 2, behavior: 'instant'}); }); }
+    addEventListener('hashchange', fromHash); fromHash(); addEventListener('load', function(){ if (scrollY < 40) fromHash(); });
   }
 
   // sticky bars sit under the fixed header
@@ -117,7 +121,7 @@
 
   // itinerary rail (tour pages): a tap brings exactly that day under the bar and marks it
   var rail = document.querySelector('.rail .stops');
-  if (rail && rail.querySelector('.stop') && !document.querySelector('.rmap')) {
+  if (rail && rail.querySelector('.stop') && !rail.querySelector('.stop[data-day]')) {
     var links = [].slice.call(rail.querySelectorAll('.stop')), secs = links.map(function(a){ return document.querySelector(a.getAttribute('href')); }),
         counter = document.querySelector('.rail .counter'), total = links.length, base = counter.textContent, pend = false, lock = -1, lockT, cur = -2, GAP = 12;
     var bar = function(){ return Math.round(hdr.getBoundingClientRect().height + railBox.getBoundingClientRect().height); };           // header is always fixed by the time we get there
@@ -173,6 +177,24 @@
       f.hidden = true; dlg.querySelector('.done').hidden = false; });
     document.documentElement.style.overflow = 'hidden'; dlg.showModal(); if (mobile()) dlg.querySelector('.ord-x').focus(); else f.n.focus(); }
   document.addEventListener('click', function(ev){ var a = ev.target.closest('a[data-book],a[data-book-url]'), id = a && (a.dataset.book || Object.keys(T).filter(function(k){ return T[k].u === a.dataset.bookUrl; })[0]); if (!a || !T[id] || !window.HTMLDialogElement || ev.metaKey || ev.ctrlKey) return; ev.preventDefault(); order(id); });
+
+  // Contact Us: a small window with every way to reach us (Коррекции №9)
+  var CT = RU ? {h:'Связаться с нами', p:'Ответим в течение 24 часов', wa:'Написать в WhatsApp', tel:'Позвонить', m:'Написать на почту', t:'На связи 24/7', ad:'Бизнес-центр «Станица», Алматы'} : {h:'Contact us', p:'We reply within 24 hours', wa:'Message on WhatsApp', tel:'Call us', m:'Send an email', t:'Available 24/7', ad:'Stanitsa Business Centre, Almaty'}, ctd;
+  function I(d){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; }
+  function contact(){ if (!ctd) { var map = document.querySelector('.site-footer a[href*="google.com/maps"]'); ctd = document.createElement('dialog'); ctd.className = 'ctc'; ctd.setAttribute('aria-labelledby', 'ctc-t');
+      ctd.innerHTML = '<button type="button" class="ord-x" aria-label="'+ORD.x+'">'+I('<path d="M5 5l14 14M19 5 5 19"/>')+'</button><h2 id="ctc-t">'+CT.h+'</h2><p>'+CT.p+'</p>'
+        + '<a class="ct-row main" href="https://wa.me/77471110727" target="_blank" rel="noopener">'+I('<path d="M4 20l1.3-4A8 8 0 1 1 8 18.7L4 20z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1a4 4 0 0 1-2-2l1-1-1-2z"/>')+'<span><b>'+CT.wa+'</b><small>+7 747 111 07 27</small></span></a>'
+        + '<a class="ct-row" href="mailto:5.stans.pro@gmail.com">'+I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>')+'<span><b>'+CT.m+'</b><small>5.stans.pro@gmail.com</small></span></a>'
+        + '<a class="ct-row" href="tel:+77471110727">'+I('<path d="M6 3h3l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>')+'<span><b>'+CT.tel+'</b><small>'+CT.t+'</small></span></a>'
+        + '<a class="ct-row" target="_blank" rel="noopener" href="'+(map ? map.href.replace(/"/g, '') : 'about.html#contact')+'">'+I('<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>')+'<span><b>'+CT.ad+'</b></span></a>';
+      document.body.appendChild(ctd); ctd.addEventListener('click', function(ev){ if (ev.target === ctd || ev.target.closest('.ord-x')) ctd.close(); }); }
+    ctd.showModal(); }
+  document.addEventListener('click', function(ev){ var a = ev.target.closest('a[href$="#contact"]'); if (!a || ctd && ctd.contains(a) || !window.HTMLDialogElement || ev.metaKey || ev.ctrlKey) return; ev.preventDefault(); ev.stopPropagation(); contact(); }, true);
+
+  // phone: the price and Book Now stay at the bottom of the screen once the first screen is gone
+  var mb = document.querySelector('.mbar'), cta = document.querySelector('.th-cta'), qt = document.getElementById('quote');
+  if (mb && cta) { var mw = false, bar2 = function(){ mw = false; mb.classList.toggle('on', cta.getBoundingClientRect().bottom < 0 && !(qt && qt.getBoundingClientRect().top < innerHeight - 60)); };
+    addEventListener('scroll', function(){ if (!mw) { mw = true; requestAnimationFrame(bar2); } }, {passive:true}); bar2(); }
 
   // quote prefill: design-your-journey.html?tour=...
   var q = new URLSearchParams(location.search).get('tour'), req = document.getElementById('d-req');

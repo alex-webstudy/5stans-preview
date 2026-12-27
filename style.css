@@ -1021,10 +1021,6 @@ textarea.fi{height:84px;padding:10px 12px;resize:vertical;display:block}
 @media (max-width:760px){.dy-row{grid-template-columns:minmax(0,1fr);gap:12px}.dyj-panel{padding:4px 16px}.icos{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}.fr{grid-template-columns:minmax(0,1fr);gap:6px}.fi2{grid-template-columns:minmax(0,1fr)}}
 
 /* preview helper: header colour variants for the client to compare */
-.hv-pick{position:fixed;left:16px;bottom:16px;z-index:60;display:flex;align-items:center;gap:6px;padding:6px 8px 6px 14px;border-radius:999px;background:rgba(246,240,230,.94);border:1px solid var(--line);box-shadow:0 10px 30px -14px rgba(40,30,18,.45);font:400 13px/1 var(--body);color:var(--muted)}
-.hv-pick button{width:26px;height:26px;border-radius:50%;border:2px solid transparent;cursor:pointer;padding:0}
-.hv-pick button.on{border-color:var(--brown)}
-@media (max-width:760px){.hv-pick span{display:none}}
 @media (min-width:761px){.dy-row{grid-template-columns:168px minmax(0,1fr);gap:20px}.fr{grid-template-columns:104px minmax(0,1fr)}}
 .icos{grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:4px}
 @media (max-width:760px){.icos{grid-template-columns:repeat(auto-fill,minmax(78px,1fr))}.ico{font-size:12.5px}.ico svg{width:34px;height:34px}}
@@ -1808,6 +1804,111 @@ html[data-hv="a"] .site-footer{background:var(--hb)}
 .mate p{margin:0;font-size:16.5px;line-height:1.45;color:var(--text)}
 .mate b{margin-bottom:4px}
 @media (max-width:760px){.mate{grid-template-rows:auto auto auto 1fr}.mate .pic{grid-row:1/5}.mate p{align-self:start;font-size:15.5px}}
+/* ---- Коррекции №9 (27 Dec 2026) ---- */
+/* one clean white line around Book Now over photographs */
+.tour-hero .btn-book,.home-hero .btn-book{border:1.5px solid #FFFDF9;background-clip:padding-box;box-shadow:none}
+/* menu: all tours of the tab come first, countries are clearly seen */
+.mega-in .mm-side a.mm-allk{display:grid;gap:2px;padding:14px 16px;border-radius:12px;border:1px solid rgba(185,85,60,.45);color:var(--tk)!important;transition:background .2s}
+.mega-in .mm-side a.mm-allk:hover{background:var(--felt)}
+.mm-allk b{font:500 20px/1.15 var(--display)}.mm-allk small{font-size:13px;color:var(--muted)}
+.mega-in strong{font:600 15.5px/1.35 var(--body);color:var(--tk)}
+.mega-in .mm-region p{margin:4px 0 8px}
+/* cards: the tear line stands higher, the season reads at once */
+.tk-body{padding-top:22px;padding-bottom:18px;gap:12px;background:radial-gradient(circle at 0 100%,transparent 13px,var(--pp) 13.6px) left/51% 100% no-repeat,radial-gradient(circle at 100% 100%,transparent 13px,var(--pp) 13.6px) right/51% 100% no-repeat}
+.tk-route{margin-top:auto}.tk-when{margin-top:0}
+.tk-foot{padding:34px 20px 32px;background:radial-gradient(circle at 0 0,transparent 13px,var(--pp) 13.6px) left/51% 100% no-repeat,radial-gradient(circle at 100% 0,transparent 13px,var(--pp) 13.6px) right/51% 100% no-repeat}
+.tk-foot::before{left:22px;right:22px}.tk-price{font-size:36px}
+.tk-when{font-size:17px}.tk-when small{color:#5C5145}.tk-when{font-weight:600}.tk-when small{font-weight:400}
+/* catalogue: every group starts from its own line */
+.tours-cat{display:flex;flex-direction:column}
+.cat-sub[hidden],.cat-more[hidden]{display:none}
+.cat-sub+.cat-sub{margin-top:52px}
+.cat-sub>h3{font:500 27px/1.15 var(--display);color:var(--tk);margin:0 0 20px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.cat-more{order:2;margin:44px 0 0}
+.cat-more button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:10px;font:600 17px/1.35 var(--body);color:var(--tk);border-bottom:1px solid currentColor;padding-bottom:3px}
+.cat-more button:focus-visible{outline:2px solid var(--gold);outline-offset:4px}.cat-more svg{width:18px;height:18px;flex:none}
+.tours-hero{background-position:center 55%}
+/* the price is the loudest figure on the first screen */
+.th-facts{align-items:flex-end}
+.th-facts .pr dd{font:500 clamp(30px,4.4vh,38px)/1 var(--display)}
+.th-facts>div{align-self:stretch;display:grid;align-content:space-between}
+/* itinerary days stand together */
+.stop{flex:0 0 auto}.stops{gap:12px}
+/* the place of the night is louder than the label */
+.day.full .facts,.day.rich .facts{font:600 15.5px/1.45 var(--body);letter-spacing:.05em;text-transform:uppercase;color:var(--text)}
+.day.full .facts b,.day.rich .facts b{font:400 16px/1.45 var(--body);letter-spacing:0;text-transform:none;color:var(--muted);margin-right:8px}
+.day.full .facts b::after,.day.rich .facts b::after{content:":"}
+.trk-step img.top{object-position:center 8%}
+/* home slides carry the same lines as the tours */
+.slide-txt .th-facts{margin:0}.slide-txt{max-width:680px}.sl-f{display:grid;gap:14px;text-shadow:0 1px 10px rgba(0,0,0,.45)}
+.slide .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(20,18,16,.66),rgba(20,18,16,.3) 48%,rgba(20,18,16,.06) 78%),linear-gradient(0deg,rgba(20,18,16,.34),transparent 40%)}
+@media (min-width:761px){.slide .wrap{align-items:center;padding-top:76px;padding-bottom:64px}.slide-txt h1{font-size:clamp(40px,min(5vw,8.6vh),76px)}.geo-wrap{align-self:center;margin-top:0}}
+/* About Us: the promises stand in the top band beside the title */
+.ab-top .wrap{gap:clamp(28px,4vw,64px)}.ab-top .inner{flex:none}
+.ab-top h1{font-size:clamp(46px,4.8vw,66px)}
+.ab-top .ab-five{flex:1;margin:0;gap:14px clamp(12px,1.4vw,22px)}
+.ab-top .ab-five li{display:grid;justify-items:center;align-content:start;gap:5px;text-align:center}
+.ab-top .ab-five svg{width:44px;height:44px;margin-bottom:2px}.ab-top .ab-five b{font-size:18.5px}.ab-top .ab-five span{font-size:14px;line-height:1.4}
+.ab-team.four{grid-template-columns:repeat(4,minmax(0,1fr));gap:26px}
+.ab-team.four .pic{filter:none;aspect-ratio:1;background-size:cover}
+.mate .role{color:var(--tk);font-weight:600}
+@media (max-width:1100px){.ab-top .wrap{flex-direction:column;align-items:flex-start}.ab-top .ab-five{width:100%;grid-template-columns:repeat(5,minmax(0,1fr))}.ab-top .ab-five li:last-child{grid-column:auto}.ab-team.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.ab-top .ab-five{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}.ab-top .ab-five li:last-child{grid-column:1/-1}.ab-team.four{grid-template-columns:minmax(0,1fr)}.ab-team.four .mate{grid-template-rows:auto auto auto auto 1fr}.ab-team.four .mate .pic{grid-row:1/6;align-self:start}}
+/* Leave a Review and Design Your Journey: plain paper instead of a photograph */
+.rv .rv-card{margin-top:44px}
+.rv-submit .btn-book{box-shadow:none}
+.dyj-page.plain{background:var(--paper);color:var(--text)}.dyj-page.plain::before{display:none}
+.plain .dyj-panel,.plain .dyj-form{background:#FFFDF9;border-color:var(--line);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 24px 50px -36px rgba(60,40,20,.45)}
+.plain .dy-row+.dy-row{border-image:none;border-top:1px solid var(--line)}
+.plain .dy-h span{color:var(--muted)}
+.plain .flag svg{box-shadow:0 0 0 1px rgba(60,40,20,.2)}
+.plain .flag input,.plain .ico input,.plain .ck input{border-color:#A89C86}
+.plain .flag input:checked,.plain .ico input:checked,.plain .ck input:checked{background:var(--tk);border-color:var(--tk)}
+.plain .flag input:checked::after,.plain .ico input:checked::after,.plain .ck input:checked::after{border-color:#FFF9F3}
+.plain .ico{color:var(--text)}.plain .ico svg,.plain .ico:has(input:checked) svg{color:var(--tk)}
+.plain .ico:hover{background:var(--cream);border-color:var(--line)}.plain .ico:has(input:checked){background:var(--felt);border-color:rgba(185,85,60,.55)}
+.plain .btn-send{background:var(--tk);color:#FFF9F3;box-shadow:none}.plain .btn-send:hover{background:var(--tk-d)}
+/* articles: closer lines */
+.art-body{line-height:1.62}.art-body p{margin-bottom:13px}.art-body h2{margin:38px 0 12px}
+@media (max-width:760px){.art-body h2{margin-top:32px}}
+/* a small contact window */
+.ctc{width:min(420px,calc(100vw - 32px));margin:auto;padding:28px 26px 22px;border:0;border-radius:20px;background:var(--paper);color:var(--text);box-shadow:0 50px 100px -30px rgba(10,18,26,.7)}
+.ctc[open]{display:grid;gap:10px;animation:ordin .28s cubic-bezier(.2,.8,.2,1)}
+.ctc::backdrop{background:rgba(14,24,34,.6);backdrop-filter:blur(3px)}
+.ctc h2{font:400 32px/1.1 var(--display);padding-right:46px}.ctc>p{margin:0 0 6px;color:var(--muted);font-size:16px}
+.ct-row{display:flex;align-items:center;gap:14px;min-height:60px;padding:9px 16px;border:1px solid var(--line);border-radius:14px;background:#FFFDF9;color:var(--text);transition:border-color .2s,background .2s}
+.ct-row:hover{border-color:var(--tk)}
+.ct-row svg{width:25px;height:25px;flex:none;color:var(--tk)}.ct-row span{display:grid;gap:2px}
+.ct-row b{font:600 16.5px/1.25 var(--body)}.ct-row small{font-size:15px;color:var(--muted)}
+.ct-row.main{background:var(--tk);border-color:var(--tk);color:#FFF9F3}.ct-row.main svg{color:inherit}.ct-row.main small{color:rgba(255,249,243,.9)}.ct-row.main:hover{background:var(--tk-d)}
+/* footer: richer gold on the midnight blue */
+.site-footer .logo{--lg:#F5B942}
+.site-footer .contact-line svg{color:#F5B942}
+.site-footer .socials a{border-color:rgba(245,185,66,.75)!important;color:#F5B942!important}
+.mbar{display:none}
+/* phone */
+@media (max-width:1100px){
+  html.nav-open[data-hc][data-hv] .site-header .menu .dd-in{background:none!important;border:0;box-shadow:none}
+  .nav-open .mega-in .mm-side a.mm-allk{flex:0 0 100%;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;background:#fff}
+  .nav-open .mm-allk b{font:600 16px/1.2 var(--body)}
+}
+@media (max-width:760px){
+  /* the photograph runs under the browser bar, the words stand in the middle of what is seen */
+  .tour-hero{min-height:100vh;min-height:100lvh;align-items:center;justify-content:center;padding:84px 0 calc(100vh - 100svh + 20px);padding-bottom:calc(100lvh - 100svh + 20px)}
+  .th-facts .pr dd{font-size:27px}
+  .home-hero{height:100vh;height:100lvh;min-height:640px}
+  .dots{bottom:calc(100lvh - 100svh + 34px)}.hero-ctrl .arr{bottom:calc(100lvh - 100svh + 20px)}
+  .slide .wrap{padding-top:clamp(84px,12svh,112px)}.slide-txt{gap:clamp(9px,1.7svh,16px)}.slide-txt h1{font-size:clamp(34px,5.6svh,46px)}.slide-txt .lead{font-size:clamp(16px,2.3svh,19px)}
+  .slide-txt .ctas{flex-wrap:nowrap;gap:8px;margin-top:2px}.slide-txt .ctas .btn{flex:1 1 0;min-width:0;height:48px;padding:0 10px;justify-content:center}
+  .slide .bg::after{background:linear-gradient(0deg,rgba(20,18,16,.5),rgba(20,18,16,.42) 60%,rgba(20,18,16,.3))}
+  .cat-sub+.cat-sub{margin-top:40px}
+  .rail-book{display:none}.stops{gap:14px;margin-top:6px}.rail .stops{padding-left:3px}
+  .mbar{position:fixed;z-index:30;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:18px;padding:10px 20px calc(10px + env(safe-area-inset-bottom));background:var(--paper);border-top:1px solid var(--line);box-shadow:0 -10px 26px -16px rgba(60,40,20,.5);transform:translateY(110%);visibility:hidden;transition:transform .28s,visibility .28s}
+  .mbar.on{transform:none;visibility:visible}.nav-open .mbar{display:none}
+  .mbar span{display:grid}.mbar small{font-size:13px;color:var(--muted)}.mbar b{font:500 25px/1.05 var(--display);color:var(--tk)}
+  .mbar .btn{flex:1;max-width:230px;height:48px;justify-content:center;box-shadow:none}
+  .ctc{padding:24px 18px 18px}
+}
 /* wide screens: the whole page grows with the screen instead of floating in the middle */
 :root{--z:1}
 @media (min-width:1800px){:root{--z:1.17}}
@@ -1868,6 +1969,9 @@ html[data-hv="a"] .site-footer{background:var(--hb)}
 .rm-list .on i{background:#A13E21;color:#FFF7EE}
 .rm-nav{display:flex;justify-content:space-between;font-size:14px;font-weight:600;color:var(--brown)}.rm-nav [disabled]{visibility:hidden}
 .rm-src{position:absolute;right:8px;bottom:6px;font-size:11px;color:#4A3B2A;background:rgba(255,252,247,.75);padding:2px 7px;border-radius:6px}.rm-src a{text-decoration:underline}
+/* Kazakhstan tours: days live inside the map panel (27 Dec 2026) */
+.rm-read{justify-self:start;text-decoration:underline;text-underline-offset:4px;font:600 14.5px/1.3 var(--body);color:var(--tk)}
+@media (max-width:808px){.rm-read{order:1;padding:6px 0}}
 @media (max-width:1000px){.rm-panel{width:286px}}
 @media (min-width:809px) and (max-height:830px){.rm-panel{gap:8px;padding:14px 16px}.rm-list button{padding:3px 8px}.rm-card{padding-top:10px;gap:8px}.rm-card img{height:104px}.rm-card b{font-size:20px}}
 @media (max-width:808px){

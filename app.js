@@ -61,21 +61,6 @@
 
   // v4: "More" reveals the rest of the icons in a row
   document.querySelectorAll('[data-more]').forEach(function(b){ b.addEventListener('click', function(){ var set=b.previousElementSibling; if(set){ set.hidden=false; } b.remove(); }); });
-  // v4: header colour variants (preview only) — Daniil's list of 25.12; "b" = navy text on a light bar, "a" = cream text on a dark one
-  (function(){
-    var C=[['sand','Sand','#F3ECE0','b'],['ivory','Ivory','#FAF8F3','b'],['champagne','Champagne','#F3EBDD','b'],['alabaster','Alabaster','#F5F4EF','b'],['cashmere','Cashmere','#E8DFD2','b'],['midnight','Midnight Blue','#192F43','a'],['petroleum','Deep Petroleum','#183B3E','a']];
-    var root=document.documentElement, q=(location.search.match(/[?&]hc=(\w+)/)||[])[1], v; try{ v=localStorage.getItem('hc8') }catch(e){}
-    function pick(k){ return C.filter(function(c){return c[0]===k})[0]; }
-    var box=document.createElement('div'); box.className='hv-pick'; box.setAttribute('role','group'); box.setAttribute('aria-label','Header colour');
-    box.innerHTML='<span></span>'+C.map(function(c){return '<button type="button" data-v="'+c[0]+'" title="'+c[1]+'" aria-label="'+c[1]+'" style="background:'+c[2]+'"></button>'}).join('');
-    function set(k){ var c=pick(k)||pick('midnight'); root.setAttribute('data-hc',c[0]); root.setAttribute('data-hv',c[3]); root.style.setProperty('--hb',c[2]); try{localStorage.setItem('hc8',c[0])}catch(e){}
-      box.firstChild.textContent=c[1]; [].forEach.call(box.querySelectorAll('button'),function(b){ b.classList.toggle('on',b.dataset.v===c[0]); b.setAttribute('aria-pressed',b.dataset.v===c[0]); }); }
-    box.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return;
-      if(matchMedia('(max-width:760px)').matches && !box.classList.contains('open')){ box.classList.add('open'); return; }
-      set(b.dataset.v); var h=document.querySelector('.site-header:not(.solid)'); if(h) h.classList.add('fixed'); });   // over a photo the bar is clear, so show the colour at once
-    document.addEventListener('click',function(e){ if(!box.contains(e.target)) box.classList.remove('open'); });
-    document.body.appendChild(box); set(pick(q)?q:v);
-  })();
 })();
 // v5: rooms — number of rooms, then a type for each room
 (function(){
